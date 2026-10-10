@@ -1,0 +1,14 @@
+id: km-numderiv
+youtube_id: VMj-3S1tku0
+title: "The spelled-out intro to neural networks and backpropagation: building micrograd"
+creator: Andrej Karpathy
+url: https://www.youtube.com/watch?v=VMj-3S1tku0
+start_s: 488    # 00:08:08 « derivative of a simple function with one input »
+duration_s: 8752
+end_s: 1149     # 00:19:09
+chapters_verified_on: 2026-10-09
+why: "Construit la dérivée comme sensibilité, avec des différences finies écrites à la main."
+question_before: "Quel h choisirait-il, et pourquoi ?"
+question_after: "Sa valeur de h fonctionne en float64 : marcherait-elle en float32 ? Utilise la courbe en U."
+section: m01-backprop/s1
+text_alternative: m01-backprop/s1

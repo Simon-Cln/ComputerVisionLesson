@@ -1,0 +1,14 @@
+id: km-fanout
+youtube_id: VMj-3S1tku0
+title: "The spelled-out intro to neural networks and backpropagation: building micrograd"
+creator: Andrej Karpathy
+url: https://www.youtube.com/watch?v=VMj-3S1tku0
+start_s: 4948   # 01:22:28 « fixing a backprop bug when one node is used multiple times »
+duration_s: 8752
+end_s: 5225     # 01:27:05
+chapters_verified_on: 2026-10-09
+why: "Le piège central du module, montré en direct."
+question_before: "Prédis le symptôme du bug avant qu'il le montre."
+question_after: "Énonce la règle multivariée qui l'explique, en une phrase."
+section: m01-backprop/s3
+text_alternative: m01-backprop/s3

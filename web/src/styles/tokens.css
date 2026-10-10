@@ -1,0 +1,102 @@
+/* Jetons Saccade v2 — direction inspirée de steel.dev (fond papier, grotesque fine, mono capitales, bandeaux pastel, grain).
+   Convention scientifique conservée PARTOUT : --signal = passe avant / valeurs, --grad = passe arrière / gradients. */
+:root {
+  --bg: #fdfdfc;
+  --surface: #f6f5f2;
+  --surface-2: #eeede8;
+  --surface-hover: #e9e8e2;
+  --window: #ffffff;
+  --text: #21201c;
+  --text-muted: #63635e;
+  --text-dim: #8d8d86;
+  --line: rgba(33, 32, 28, 0.14);
+  --line-strong: rgba(33, 32, 28, 0.28);
+
+  --signal: #0a7cba;
+  --signal-fill: #05a5ff;
+  --signal-soft: #d7f0ff;
+  --grad: #c2510c;
+  --grad-fill: #df8120;
+  --grad-soft: #fbe5d0;
+  --ochre: #8a6d00;
+  --ochre-soft: #fbf3b8;
+  --ok: #3f7a12;
+  --ok-soft: #e3f0d0;
+  --danger: #b3261e;
+  --danger-soft: #fadcd9;
+
+  /* bandeaux (fond / encre) par thème du parcours — pastels lumineux, encre vive */
+  --band-blue: #d7f0ff;
+  --band-blue-ink: #0367a6;
+  --band-green: #dcf5e4;
+  --band-green-ink: #157046;
+  --band-purple: #ece4ff;
+  --band-purple-ink: #5a34c4;
+  --band-orange: #ffe7d3;
+  --band-orange-ink: #b4520c;
+  --band-yellow: #fff3b5;
+  --band-yellow-ink: #7a5d00;
+  --band-red: #ffe1ea;
+  --band-red-ink: #b0255a;
+  --sky: #05a5ff;
+
+  --font-sans: "Geist Variable", "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+
+  --radius: 6px;
+  --radius-lg: 10px;
+  --page: 1180px;
+  --gutter: 32px;
+  --header-h: 60px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 180ms;
+  --shadow-window: 0 23px 10px 1px rgb(0 0 0 / 0.008), 0 13px 9px 1px rgb(0 0 0 / 0.016), 0 6px 7px 1px rgb(0 0 0 / 0.027),
+    0 1px 3px 1px rgb(0 0 0 / 0.027);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.26' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.09'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+
+/* thème sombre : uniquement sur choix explicite (bouton en bas de page) */
+@media not all {
+  :root {
+    --bg: #111110;
+    --surface: #191918;
+    --surface-2: #222220;
+    --surface-hover: #2a2a28;
+    --window: #161615;
+    --text: #edede9;
+    --text-muted: #a9a9a2;
+    --text-dim: #7c7c76;
+    --line: rgba(237, 237, 233, 0.12);
+    --line-strong: rgba(237, 237, 233, 0.26);
+    --signal: #5cc3ff;
+    --signal-soft: #10303f;
+    --grad: #f39a52;
+    --grad-soft: #3a2414;
+    --ochre: #e8cf5a;
+    --ochre-soft: #332c0c;
+    --ok: #9ad46a;
+    --ok-soft: #1f2e14;
+    --danger: #f28b82;
+    --danger-soft: #3a1714;
+    --band-blue: #0e2a3a;
+    --band-blue-ink: #a6dcfa;
+    --band-green: #1b2a12;
+    --band-green-ink: #bfe39a;
+    --band-purple: #3d1846;
+    --band-purple-ink: #f9eb73;
+    --band-orange: #4a2a0e;
+    --band-orange-ink: #ffd8b0;
+    --band-yellow: #2f2a0b;
+    --band-yellow-ink: #f3e27a;
+    --band-red: #3a1714;
+    --band-red-ink: #f6b8b1;
+    color-scheme: dark;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur: 0ms;
+  }
+}

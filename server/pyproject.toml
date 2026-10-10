@@ -1,0 +1,24 @@
+[project]
+name = "saccade-server"
+version = "0.1.0"
+description = "Serveur local de Saccade (127.0.0.1) : contenu, notebooks, maîtrise, tuteur"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.32",
+  "jupyter_client>=8.6",
+  "pyyaml>=6.0",
+  "httpx>=0.27",
+  "psutil>=6.0",
+  "nbformat>=5.10",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["saccade"]

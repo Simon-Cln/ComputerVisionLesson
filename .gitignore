@@ -1,0 +1,18 @@
+# environnements
+kernel/.venv/
+server/.venv/
+web/node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+__pycache__/
+*.pyc
+.pytest_cache/
+# données personnelles de Simon : sauvegardées à part (voir docs/07-decisions.md)
+data/
+workspace/
+.DS_Store
+
+# rendus Blender lourds (régénérables : avatar/build_chouette.py)
+avatar/renders/
+*.blend1

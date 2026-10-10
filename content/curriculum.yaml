@@ -1,0 +1,404 @@
+# Programme complet : thèmes → chapitres → leçons (10 à 15 min par section).
+# Parcours libre, sans calendrier : l'ordre va du plus fondamental au plus appliqué, les prérequis sont CONSEILLÉS.
+# Une leçon est « disponible » quand son contenu existe (champ module, et section si la leçon pointe vers une section).
+# Sinon elle s'affiche « en préparation » : rien n'est inventé. Les sources de la couche « pratique actuelle »
+# sont vérifiées au moment de la rédaction de chaque leçon, pas ici.
+title: "Du gradient au robot"
+tracks:
+  # ==========================================================================================
+  - id: fondations
+    title: Fondations du deep learning
+    question: "Comment une machine apprend-elle ?"
+    tagline: "Comment un réseau apprend : réduire une erreur, calculer des gradients, optimiser, évaluer."
+    build: "ton propre moteur de rétropropagation, puis tes optimiseurs"
+    color: blue
+    chapters:
+      - id: f0
+        title: "La boîte à outils maths, juste ce qu'il faut"
+        why: "Les quatre outils qui reviennent partout : vecteurs, matrices, dérivées, probabilités."
+        lessons:
+          - {id: f0-1, title: "C'est quoi un vecteur, et pourquoi tout est vecteur ?", learn: "Voir une image, un mot ou un son comme une liste de nombres, et mesurer des distances entre eux."}
+          - {id: f0-2, title: "Que fait une matrice à un vecteur ?", learn: "Lire une multiplication matricielle comme une transformation : tourner, étirer, projeter."}
+          - {id: f0-3, title: "Qu'est-ce qu'une dérivée, concrètement ?", learn: "La pente locale : de combien la sortie bouge quand on pousse un peu l'entrée."}
+          - {id: f0-4, title: "Probabilités : comment parler d'incertitude ?", learn: "Distribution, espérance, variance, et pourquoi on maximise une vraisemblance."}
+      - id: f1
+        title: "Apprendre = réduire une erreur"
+        why: "L'idée de base de tout le machine learning, sur le plus petit exemple possible."
+        lessons:
+          - {id: f1-1, title: "Qu'est-ce qu'un modèle et un paramètre ?", learn: "Un modèle est une formule à réglages ; apprendre, c'est choisir les réglages."}
+          - {id: f1-2, title: "Comment mesurer qu'un modèle se trompe ?", learn: "La fonction de perte : un seul nombre qui résume toutes les erreurs."}
+          - {id: f1-3, title: "Comment descendre une pente les yeux fermés ?", learn: "La descente de gradient sur un seul paramètre, et le rôle du pas d'apprentissage."}
+          - {id: f1-4, title: "La régression linéaire, de bout en bout", learn: "Ajuster une droite à des points, d'abord à la main, puis par descente de gradient."}
+      - id: f2
+        title: "Gradient et rétropropagation"
+        why: "Le moteur caché derrière tout le deep learning : calculer des millions de gradients d'un coup."
+        lessons:
+          - {id: f2-1, module: m01-backprop, section: s1, title: "Pourquoi ne pas tester chaque réglage un par un ?", learn: "Les différences finies : exactes mais beaucoup trop lentes pour un vrai réseau."}
+          - {id: f2-2, module: m01-backprop, section: s2, title: "Comment découper un calcul pour le dériver ?", learn: "Le graphe de calcul et la règle de la chaîne, appliqués pas à pas."}
+          - {id: f2-3, module: m01-backprop, section: s3, title: "Dans quel ordre propager les gradients ?", learn: "L'algorithme de la passe arrière et l'accumulation quand une valeur sert plusieurs fois."}
+          - {id: f2-4, module: m01-backprop, section: s4, title: "Que faut-il garder du forward pour le backward ?", learn: "Les dérivées locales des opérations usuelles, et le coût mémoire de l'entraînement."}
+          - {id: f2-5, module: m01-backprop, section: s5, title: "Du neurone au réseau, et la boucle d'entraînement", learn: "Assembler neurones et couches, puis faire apprendre un petit réseau."}
+          - {id: f2-6, module: m01-backprop, section: s6, title: "Comment fait PyTorch aujourd'hui ?", learn: "Autograd en 2026 : graphe dynamique, compilation, et ce que ça change pour toi."}
+      - id: f3
+        title: "Les réseaux de neurones"
+        why: "Ce qu'est vraiment un réseau, et pourquoi il peut approcher presque n'importe quelle fonction."
+        lessons:
+          - {id: f3-1, title: "Qu'est-ce qu'un neurone artificiel ?", learn: "Une somme pondérée suivie d'une non-linéarité, et ce qu'elle sait séparer."}
+          - {id: f3-2, title: "Pourquoi un réseau a-t-il besoin de non-linéarités ?", learn: "Sans elles, empiler des couches ne sert à rien ; ReLU, GELU et compagnie."}
+          - {id: f3-3, title: "Comment des couches empilées approchent une fonction ?", learn: "L'intuition de l'approximation universelle, et ses limites pratiques."}
+          - {id: f3-4, title: "Tenseurs et broadcasting : penser en formes", learn: "Calculer sur des lots entiers sans boucle, et déboguer une erreur de forme."}
+          - {id: f3-5, title: "La rétropropagation en version matricielle", learn: "Les gradients d'une couche linéaire avec des matrices, et leurs formes."}
+      - id: f4
+        title: "Classifier"
+        why: "Transformer des scores en probabilités, et apprendre à reconnaître des catégories."
+        lessons:
+          - {id: f4-1, title: "Que sont les logits ?", learn: "Des scores bruts, un par classe, avant toute probabilité."}
+          - {id: f4-2, title: "Comment softmax transforme des scores en probabilités ?", learn: "La normalisation exponentielle, la température, et la stabilité numérique."}
+          - {id: f4-3, title: "Pourquoi l'entropie croisée ?", learn: "La perte qui punit la confiance mal placée, et son gradient étonnamment simple."}
+          - {id: f4-4, title: "Reconnaître des chiffres manuscrits (MNIST)", learn: "Ton premier classifieur d'images complet, entraîné sur le Mac."}
+      - id: f5
+        title: "Bien optimiser"
+        why: "Pourquoi un même réseau apprend vite, lentement ou pas du tout selon quelques choix."
+        lessons:
+          - {id: f5-1, title: "Pourquoi des mini-lots ?", learn: "La descente de gradient stochastique : du bruit utile et beaucoup moins de calcul."}
+          - {id: f5-2, title: "Momentum et Adam : aller plus vite sans dérailler", learn: "Lisser les gradients, adapter le pas à chaque paramètre."}
+          - {id: f5-3, title: "Pourquoi AdamW plutôt qu'Adam ?", learn: "Séparer la régularisation du pas adaptatif, et ce que ça change en pratique."}
+          - {id: f5-4, title: "Comment régler le pas d'apprentissage ?", learn: "Warmup, décroissance cosinus, et la recherche du bon ordre de grandeur."}
+          - {id: f5-5, title: "Pourquoi l'initialisation compte ?", learn: "Éviter que les signaux explosent ou s'éteignent dès le départ."}
+          - {id: f5-6, title: "Normaliser : BatchNorm, LayerNorm, RMSNorm", learn: "Garder les activations dans une bonne plage, et pourquoi RMSNorm s'est imposée."}
+          - {id: f5-7, title: "Régulariser : dropout, weight decay, augmentation", learn: "Empêcher le réseau d'apprendre par cœur."}
+      - id: f6
+        title: "Généraliser et évaluer"
+        why: "Savoir si un modèle marche vraiment, sur des données qu'il n'a jamais vues."
+        lessons:
+          - {id: f6-1, title: "Qu'est-ce que le surapprentissage ?", learn: "Apprendre le bruit au lieu du signal, et comment le voir sur les courbes."}
+          - {id: f6-2, title: "Entraînement, validation, test : pourquoi trois jeux ?", learn: "Choisir sans tricher, et mesurer honnêtement à la fin."}
+          - {id: f6-3, title: "Comment une fuite de données fausse tout ?", learn: "Les fuites classiques (doublons, temps, patients) et comment les détecter."}
+          - {id: f6-4, title: "Quelle métrique choisir ?", learn: "Exactitude, précision, rappel, F1, AUC : chacune répond à une question différente."}
+          - {id: f6-5, title: "Un modèle confiant a-t-il raison ?", learn: "La calibration, et comment mettre des barres d'erreur sur un résultat."}
+      - id: f7
+        title: "PyTorch en pratique"
+        why: "Passer de ton moteur maison à l'outil que tout le monde utilise, sans magie."
+        lessons:
+          - {id: f7-1, title: "Autograd : ton moteur, en industriel", learn: "Retrouver dans PyTorch tout ce que tu as codé dans micrograd."}
+          - {id: f7-2, title: "nn.Module, optimiseurs et boucle propre", learn: "La structure standard d'un entraînement PyTorch."}
+          - {id: f7-3, title: "Charger des données sans goulot", learn: "Dataset, DataLoader, transformations et lots."}
+          - {id: f7-4, title: "Entraîner sur le GPU du Mac (MPS)", learn: "Ce qui marche, ce qui manque, et comment mesurer le gain."}
+          - {id: f7-5, title: "Déboguer un entraînement qui n'apprend pas", learn: "La check-list : surapprendre un lot, vérifier les gradients, regarder les données."}
+
+  # ==========================================================================================
+  - id: vision
+    title: Vision par ordinateur
+    question: "Comment une machine voit-elle ?"
+    tagline: "Des pixels aux objets : filtres, convolution, architectures, détection, géométrie, vidéo et 3D."
+    build: "une convolution, un ResNet, un détecteur et un segmenteur"
+    color: green
+    chapters:
+      - id: v0
+        title: "Une image, c'est des nombres"
+        why: "Ce que voit vraiment l'ordinateur, avant toute intelligence."
+        lessons:
+          - {id: v0-1, title: "Comment une image est-elle stockée ?", learn: "Pixels, canaux, profondeur de bits, et les formats tenseurs (C, H, W)."}
+          - {id: v0-2, title: "Les couleurs : RGB, HSV, et pourquoi ça compte", learn: "Espaces de couleur, gamma, et pièges de normalisation."}
+          - {id: v0-3, title: "Redimensionner, recadrer, augmenter", learn: "Les transformations de base et ce qu'elles font aux étiquettes."}
+      - id: v1
+        title: "Le filtrage classique"
+        why: "Les filtres faits main qui ont inspiré les réseaux convolutifs."
+        lessons:
+          - {id: v1-1, title: "Qu'est-ce qu'un filtre sur une image ?", learn: "Flou, netteté, et l'idée de fenêtre glissante."}
+          - {id: v1-2, title: "Comment détecter des bords ?", learn: "Gradients d'image, Sobel, et pourquoi les bords portent l'information."}
+          - {id: v1-3, title: "Des points d'intérêt aux descripteurs", learn: "Coins, SIFT, appariement : la vision d'avant le deep learning."}
+      - id: v2
+        title: "La convolution"
+        why: "L'opération qui a fait décoller la vision par ordinateur."
+        lessons:
+          - {id: v2-1, title: "Pourquoi partager les poids sur toute l'image ?", learn: "Invariance par translation, et le gain énorme en paramètres."}
+          - {id: v2-2, title: "Pas, remplissage, dilatation : régler une convolution", learn: "Calculer la taille de sortie sans se tromper."}
+          - {id: v2-3, title: "Qu'est-ce que le champ réceptif ?", learn: "Ce qu'un neurone profond « voit » de l'image d'entrée."}
+          - {id: v2-4, title: "Coder une convolution rapide (im2col)", learn: "Transformer une convolution en multiplication de matrices."}
+          - {id: v2-5, title: "Rétropropager à travers une convolution", learn: "Le gradient d'une convolution est… une convolution."}
+      - id: v3
+        title: "Les architectures CNN"
+        why: "Comment on est passé de LeNet aux réseaux modernes, et pourquoi."
+        lessons:
+          - {id: v3-1, title: "De LeNet à VGG : empiler des petits noyaux", learn: "Profondeur, pooling, et la recette 3×3 empilée."}
+          - {id: v3-2, title: "Pourquoi les connexions résiduelles ont tout changé ?", learn: "ResNet : faire passer le gradient dans des réseaux très profonds."}
+          - {id: v3-3, title: "Pourquoi les grands noyaux reviennent-ils ?", learn: "ConvNeXt et compagnie : ce que les CNN ont emprunté aux Transformers."}
+          - {id: v3-4, title: "Quand un CNN bat-il encore un ViT ?", learn: "Petits jeux de données, embarqué, biais inductif : le bon outil selon le cas."}
+      - id: v4
+        title: "Apprendre avec peu de données"
+        why: "Ce qu'on fait vraiment en entreprise : partir d'un modèle déjà entraîné."
+        lessons:
+          - {id: v4-1, title: "L'augmentation de données, bien faite", learn: "Quelles transformations aident, lesquelles mentent."}
+          - {id: v4-2, title: "Transfer learning : réutiliser un réseau entraîné", learn: "Geler, affiner, et choisir la bonne couche."}
+          - {id: v4-3, title: "Données synthétiques : quand et comment ?", learn: "Rendu, randomisation de domaine, et mesurer l'écart au réel."}
+      - id: v5
+        title: "Détection d'objets"
+        why: "Trouver et nommer chaque objet d'une image."
+        lessons:
+          - {id: v5-1, title: "Qu'est-ce qu'une boîte englobante et l'IoU ?", learn: "Représenter un objet et mesurer un recouvrement."}
+          - {id: v5-2, title: "Pourquoi supprimer les doublons (NMS) ?", learn: "Garder une seule détection par objet."}
+          - {id: v5-3, title: "Comment mesurer un détecteur (mAP) ?", learn: "Précision-rappel par classe, et ce que cache un seul chiffre."}
+          - {id: v5-4, title: "Ancres ou pas ancres ?", learn: "Des détecteurs à ancres aux approches sans ancre, en une séance."}
+          - {id: v5-5, title: "DETR : la détection comme un appariement", learn: "Un Transformer qui prédit directement un ensemble d'objets."}
+      - id: v6
+        title: "Segmentation"
+        why: "Étiqueter chaque pixel, pas seulement chaque objet."
+        lessons:
+          - {id: v6-1, title: "Sémantique, instance, panoptique : quelles différences ?", learn: "Trois façons de découper une image."}
+          - {id: v6-2, title: "U-Net : descendre puis remonter", learn: "L'architecture encodeur-décodeur et ses raccourcis."}
+          - {id: v6-3, title: "Mesurer une segmentation (mIoU)", learn: "Les métriques par pixel et par objet."}
+          - {id: v6-4, title: "Segmenter n'importe quoi sur demande", learn: "La segmentation par invite (clic, boîte, texte) et ses limites."}
+      - id: v7
+        title: "La géométrie de la caméra"
+        why: "Relier les pixels au monde 3D."
+        lessons:
+          - {id: v7-1, title: "Le modèle sténopé : du 3D au 2D", learn: "Projection, focale, et paramètres intrinsèques."}
+          - {id: v7-2, title: "Calibrer une caméra", learn: "Retrouver focale et distorsion avec un damier."}
+          - {id: v7-3, title: "Homographie : quand le monde est plat", learn: "Redresser une image et assembler des panoramas."}
+          - {id: v7-4, title: "Deux vues : la géométrie épipolaire", learn: "Ce qu'une deuxième caméra apporte, et la triangulation."}
+          - {id: v7-5, title: "Estimer la profondeur", learn: "Stéréo, monoculaire, et ce qu'on peut vraiment en attendre."}
+      - id: v8
+        title: "Vidéo, mouvement et suivi"
+        why: "Comprendre ce qui bouge, image après image."
+        lessons:
+          - {id: v8-1, title: "Le flot optique : où va chaque pixel ?", learn: "Estimer le mouvement entre deux images."}
+          - {id: v8-2, title: "Suivre des objets dans le temps", learn: "Le suivi par détection et l'association d'identités."}
+          - {id: v8-3, title: "Suivre n'importe quel point", learn: "Le suivi de points denses et pourquoi la robotique l'adore."}
+      - id: v9
+        title: "La 3D"
+        why: "Reconstruire et représenter des scènes en trois dimensions."
+        lessons:
+          - {id: v9-1, title: "Nuages de points, maillages, voxels", learn: "Les représentations 3D classiques et leurs compromis."}
+          - {id: v9-2, title: "NeRF : une scène dans un réseau", learn: "Représenter une scène comme une fonction continue."}
+          - {id: v9-3, title: "Gaussian splatting : la 3D en temps réel", learn: "Des millions de petites gaussiennes, rendues très vite."}
+
+  # ==========================================================================================
+  - id: representations
+    title: Représentations et Transformers
+    question: "Comment résumer une image en quelques nombres utiles ?"
+    tagline: "Apprendre de bonnes représentations, avec ou sans étiquettes, et l'architecture qui domine tout."
+    build: "un Transformer et un ViT from scratch"
+    color: purple
+    chapters:
+      - id: r0
+        title: "Les embeddings"
+        why: "Transformer n'importe quoi en un vecteur où la distance a un sens."
+        lessons:
+          - {id: r0-1, title: "Qu'est-ce qu'un bon embedding ?", learn: "Proche dans l'espace = semblable dans le monde."}
+          - {id: r0-2, title: "Apprendre une distance (apprentissage métrique)", learn: "Pertes contrastives et triplets."}
+          - {id: r0-3, title: "Rechercher parmi des millions de vecteurs", learn: "Recherche par plus proches voisins et mesure recall@k."}
+      - id: r1
+        title: "Apprendre sans étiquettes (auto-supervision)"
+        why: "D'où viennent les meilleures représentations visuelles actuelles."
+        lessons:
+          - {id: r1-1, title: "Pourquoi se passer d'étiquettes ?", learn: "Le coût de l'annotation et l'idée de tâche prétexte."}
+          - {id: r1-2, title: "Apprendre en comparant (contrastif)", learn: "SimCLR et InfoNCE : rapprocher deux vues d'une même image."}
+          - {id: r1-3, title: "DINO : apprendre de soi-même", learn: "Élève et professeur, et pourquoi ses features sont si utilisées."}
+          - {id: r1-4, title: "MAE : reconstruire ce qui est caché", learn: "Masquer 75 % de l'image et apprendre à la compléter."}
+      - id: r2
+        title: "L'attention"
+        why: "Le mécanisme qui laisse chaque élément regarder tous les autres."
+        lessons:
+          - {id: r2-1, title: "Qu'est-ce que l'attention, intuitivement ?", learn: "Une moyenne pondérée apprise : qui regarde qui."}
+          - {id: r2-2, title: "Requêtes, clés, valeurs (QKV)", learn: "Le calcul exact de l'attention, formes comprises."}
+          - {id: r2-3, title: "Pourquoi plusieurs têtes ?", learn: "Regarder plusieurs relations à la fois."}
+          - {id: r2-4, title: "Où est la position ?", learn: "Encodages positionnels absolus, relatifs et rotatifs."}
+          - {id: r2-5, title: "Pourquoi l'attention coûte cher, et comment l'accélérer", learn: "Le coût quadratique et l'idée de FlashAttention."}
+      - id: r3
+        title: "Le Transformer"
+        why: "Assembler l'attention en un bloc qu'on empile à l'infini."
+        lessons:
+          - {id: r3-1, title: "Le bloc Transformer, pièce par pièce", learn: "Attention, MLP, normalisation et connexions résiduelles."}
+          - {id: r3-2, title: "Coder un mini-Transformer", learn: "Écrire et entraîner un petit Transformer sur le Mac."}
+      - id: r4
+        title: "Vision Transformers"
+        why: "Appliquer le Transformer aux images, et ce que ça change."
+        lessons:
+          - {id: r4-1, title: "Découper une image en patchs", learn: "Comment un ViT transforme une image en séquence."}
+          - {id: r4-2, title: "Ce qu'un ViT voit (et ne voit pas)", learn: "Biais inductif faible, besoin de données, et cartes d'attention."}
+          - {id: r4-3, title: "Pourquoi on prend des features pré-entraînées ?", learn: "Utiliser DINO comme base plutôt qu'un réseau ImageNet supervisé."}
+      - id: r5
+        title: "La mise à l'échelle"
+        why: "Ce qui se passe quand on grossit modèles, données et calcul."
+        lessons:
+          - {id: r5-1, title: "Les lois d'échelle : plus grand, toujours mieux ?", learn: "Ce que disent les courbes, et ce qu'elles ne disent pas."}
+          - {id: r5-2, title: "Entraîner gros avec peu de mémoire", learn: "Précision mixte, accumulation, checkpointing."}
+
+  # ==========================================================================================
+  - id: generatif
+    title: Modèles génératifs
+    question: "Comment une machine invente-t-elle des images ?"
+    tagline: "Apprendre une distribution pour pouvoir en tirer de nouveaux exemples."
+    build: "un VAE et un petit modèle de diffusion"
+    color: orange
+    chapters:
+      - id: g0
+        title: "Autoencodeurs et VAE"
+        why: "Compresser une image en quelques nombres, puis la reconstruire."
+        lessons:
+          - {id: g0-1, title: "Qu'est-ce qu'un autoencodeur ?", learn: "Encoder, compresser, décoder."}
+          - {id: g0-2, title: "Pourquoi le VAE ajoute du hasard ?", learn: "L'astuce de reparamétrisation et l'espace latent lisse."}
+          - {id: g0-3, title: "L'ELBO sans douleur", learn: "Reconstruction contre régularisation, en clair."}
+      - id: g1
+        title: "Les GAN, en bref"
+        why: "Le générateur contre le discriminateur, et pourquoi on les utilise moins."
+        lessons:
+          - {id: g1-1, title: "Un faussaire contre un expert", learn: "L'idée adversariale et ses instabilités."}
+      - id: g2
+        title: "La diffusion"
+        why: "La méthode derrière la plupart des générateurs d'images actuels."
+        lessons:
+          - {id: g2-1, title: "Ajouter du bruit, pas à pas", learn: "Le processus de bruitage qu'on sait inverser."}
+          - {id: g2-2, title: "Apprendre à débruiter", learn: "Prédire le bruit, et pourquoi c'est une bonne cible."}
+          - {id: g2-3, title: "Générer : du bruit pur à l'image", learn: "Les échantillonneurs et le compromis vitesse-qualité."}
+          - {id: g2-4, title: "Coder une petite diffusion", learn: "Entraîner un modèle de diffusion sur des images simples."}
+      - id: g3
+        title: "Flow matching"
+        why: "Une formulation plus simple, devenue courante."
+        lessons:
+          - {id: g3-1, title: "Des trajectoires plutôt que du bruit", learn: "Apprendre un champ de vitesse entre bruit et données."}
+          - {id: g3-2, title: "Pourquoi le flow matching remplace souvent DDPM ?", learn: "Simplicité, trajectoires droites, moins de pas."}
+      - id: g4
+        title: "Générer en pratique"
+        why: "Ce qui rend les générateurs modernes rapides et contrôlables."
+        lessons:
+          - {id: g4-1, title: "Diffuser dans un espace latent", learn: "Travailler sur une version compressée de l'image."}
+          - {id: g4-2, title: "Contrôler la génération (guidance)", learn: "Conditionner sur du texte et doser la fidélité."}
+          - {id: g4-3, title: "Générer de la vidéo", learn: "Cohérence temporelle et ce qui reste difficile."}
+
+  # ==========================================================================================
+  - id: multimodal
+    title: Vision et langage
+    question: "Comment relier ce qu'on voit à ce qu'on dit ?"
+    tagline: "Relier images et texte : CLIP, modèles vision-langage, vocabulaire ouvert, et leurs limites."
+    build: "un moteur de recherche image ↔ texte"
+    color: yellow
+    chapters:
+      - id: m0
+        title: "Le texte, l'essentiel"
+        why: "Juste ce qu'il faut sur les tokens et les modèles de langage."
+        lessons:
+          - {id: m0-1, title: "Comment un modèle lit-il du texte ?", learn: "Tokens, vocabulaire et embeddings de mots."}
+          - {id: m0-2, title: "Qu'est-ce qu'un modèle de langage ?", learn: "Prédire le prochain token, et pourquoi ça mène loin."}
+      - id: m1
+        title: "CLIP"
+        why: "Apprendre ensemble l'image et le texte."
+        lessons:
+          - {id: m1-1, title: "Aligner images et légendes", learn: "L'apprentissage contrastif image-texte."}
+          - {id: m1-2, title: "Classer sans exemple (zéro-shot)", learn: "Reconnaître des classes jamais vues, avec une simple phrase."}
+      - id: m2
+        title: "Les modèles vision-langage"
+        why: "Des modèles qui décrivent, répondent et raisonnent sur des images."
+        lessons:
+          - {id: m2-1, title: "Brancher un œil sur un modèle de langage", learn: "Encodeur visuel, connecteur et modèle de langage."}
+          - {id: m2-2, title: "Ce qu'ils ratent encore", learn: "Comptage, spatial, hallucinations : les limites mesurées."}
+      - id: m3
+        title: "Vocabulaire ouvert"
+        why: "Détecter et segmenter ce qu'on décrit avec des mots."
+        lessons:
+          - {id: m3-1, title: "Détecter n'importe quoi à partir de texte", learn: "La détection à vocabulaire ouvert et ses pièges."}
+          - {id: m3-2, title: "Évaluer un modèle multimodal honnêtement", learn: "Benchmarks, contamination et tests maison."}
+
+  # ==========================================================================================
+  - id: rl
+    title: Apprentissage par renforcement
+    question: "Comment apprendre à agir par essais et erreurs ?"
+    tagline: "Agir pour maximiser une récompense, ou apprendre en imitant des démonstrations."
+    build: "des agents qui apprennent par récompense et par imitation"
+    color: red
+    chapters:
+      - id: l0
+        title: "Le cadre : agent, environnement, récompense"
+        why: "Poser le problème avant de le résoudre."
+        lessons:
+          - {id: l0-1, title: "Qu'est-ce qu'un MDP ?", learn: "États, actions, transitions, récompenses."}
+          - {id: l0-2, title: "Explorer ou exploiter ? (bandits)", learn: "Le dilemme fondamental sur le cas le plus simple."}
+      - id: l1
+        title: "Les méthodes de valeur"
+        why: "Estimer ce que vaut chaque situation."
+        lessons:
+          - {id: l1-1, title: "L'équation de Bellman", learn: "La valeur d'aujourd'hui en fonction de celle de demain."}
+          - {id: l1-2, title: "Q-learning, à la main puis en code", learn: "Apprendre la valeur de chaque action."}
+          - {id: l1-3, title: "DQN : Q-learning avec un réseau", learn: "Les astuces qui rendent l'apprentissage stable."}
+      - id: l2
+        title: "Les méthodes de politique"
+        why: "Apprendre directement quoi faire."
+        lessons:
+          - {id: l2-1, title: "REINFORCE : renforcer ce qui marche", learn: "Le gradient de politique et sa forte variance."}
+          - {id: l2-2, title: "Acteur-critique et PPO", learn: "Réduire la variance et faire des pas sûrs."}
+      - id: l3
+        title: "Imitation et apprentissage hors ligne"
+        why: "Apprendre à partir de démonstrations, comme en robotique."
+        lessons:
+          - {id: l3-1, title: "Imiter un expert (behavior cloning)", learn: "L'apprentissage supervisé appliqué à l'action."}
+          - {id: l3-2, title: "Pourquoi l'imitation dérive ?", learn: "Le décalage de distribution et DAgger."}
+          - {id: l3-3, title: "Apprendre d'un journal de données (offline RL)", learn: "Être prudent hors de ce qu'on a vu."}
+
+  # ==========================================================================================
+  - id: world-models
+    title: World models
+    question: "Comment prédire la suite pour mieux décider ?"
+    tagline: "Apprendre comment le monde évolue, pour planifier ou s'entraîner « en rêve »."
+    build: "un modèle du monde et un planificateur"
+    color: blue
+    chapters:
+      - id: w0
+        title: "Prédire la suite"
+        why: "Le cœur d'un modèle du monde : la dynamique."
+        lessons:
+          - {id: w0-1, title: "Qu'est-ce qu'un modèle de dynamique ?", learn: "Apprendre f(état, action) → état suivant."}
+          - {id: w0-2, title: "Pourquoi les erreurs s'accumulent ?", learn: "La prédiction multi-pas et l'erreur composée."}
+      - id: w1
+        title: "Planifier avec un modèle"
+        why: "Choisir ses actions en simulant l'avenir."
+        lessons:
+          - {id: w1-1, title: "MPC : replanifier à chaque pas", learn: "Optimiser une séquence d'actions, n'appliquer que la première."}
+          - {id: w1-2, title: "CEM : chercher les bonnes actions", learn: "Une méthode d'optimisation simple et robuste."}
+      - id: w2
+        title: "Les world models latents"
+        why: "Prédire dans un espace compressé plutôt qu'en pixels."
+        lessons:
+          - {id: w2-1, title: "Dreamer : apprendre en rêvant", learn: "Entraîner une politique dans l'imagination du modèle."}
+          - {id: w2-2, title: "JEPA : prédire des représentations", learn: "Prédire en latent plutôt que reconstruire chaque pixel."}
+          - {id: w2-3, title: "Les world models vidéo", learn: "Des générateurs vidéo comme simulateurs : promesses et limites."}
+
+  # ==========================================================================================
+  - id: physical-ai
+    title: Physical AI
+    question: "Comment passer de l'écran au robot ?"
+    tagline: "Des politiques visuomotrices aux robots généralistes, en passant par la simulation."
+    build: "une diffusion policy et un test sim-to-real"
+    color: green
+    chapters:
+      - id: p0
+        title: "Les bases de la robotique"
+        why: "Le vocabulaire minimum pour parler à un roboticien."
+        lessons:
+          - {id: p0-1, title: "Comment décrire la position d'un bras ?", learn: "Repères, cinématique directe et inverse."}
+          - {id: p0-2, title: "Contrôler un mouvement", learn: "Boucle fermée et régulateur PID, intuitivement."}
+      - id: p1
+        title: "La simulation"
+        why: "S'entraîner sans casser de robot."
+        lessons:
+          - {id: p1-1, title: "Pourquoi simuler ?", learn: "Vitesse, sécurité, et le prix de l'écart au réel."}
+          - {id: p1-2, title: "Prendre en main un simulateur physique", learn: "Une scène, un robot, une tâche."}
+      - id: p2
+        title: "Du simulé au réel"
+        why: "Ton terrain : faire marcher dans le réel ce qu'on a appris en simulation."
+        lessons:
+          - {id: p2-1, title: "Randomiser pour généraliser", learn: "La randomisation de domaine et ses limites."}
+          - {id: p2-2, title: "Données synthétiques pour la perception", learn: "Générer, annoter gratuitement, et mesurer l'écart."}
+          - {id: p2-3, title: "Évaluer hors distribution", learn: "Tester honnêtement ce qui sort de l'entraînement."}
+      - id: p3
+        title: "Les politiques visuomotrices"
+        why: "Des images aux actions, appris à partir de démonstrations."
+        lessons:
+          - {id: p3-1, title: "Diffusion policy : générer des actions", learn: "Appliquer la diffusion à des trajectoires d'actions."}
+          - {id: p3-2, title: "Pourquoi prédire des paquets d'actions ?", learn: "L'action chunking et la régularité des mouvements."}
+      - id: p4
+        title: "Les robots généralistes"
+        why: "Un seul modèle pour voir, comprendre et agir."
+        lessons:
+          - {id: p4-1, title: "Qu'est-ce qu'un modèle vision-langage-action ?", learn: "Donner des mains à un modèle vision-langage."}
+          - {id: p4-2, title: "Comment évaluer un robot généraliste ?", learn: "Ce qui est vraiment montré, sur quelles tâches, et ce qui manque."}

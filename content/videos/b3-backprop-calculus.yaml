@@ -1,0 +1,14 @@
+id: b3-backprop-calculus
+youtube_id: tIeHLnjs5U8
+title: "Backpropagation calculus | Deep Learning Chapter 4"
+creator: 3Blue1Brown
+url: https://www.youtube.com/watch?v=tIeHLnjs5U8
+start_s: 0
+duration_s: 617
+end_s: null
+chapters_verified_on: 2026-10-09
+why: "Notation et vue « sensibilité » sur un réseau en chaîne, complémentaire du code."
+question_before: "Sur un réseau d'un neurone par couche, combien de chemins relient w(L) à C ?"
+question_after: "Réécris ∂C/∂w(L) avec tes propres notations, puis relie-la à `_backward` de `*`."
+section: m01-backprop/s6
+text_alternative: m01-backprop/s2
