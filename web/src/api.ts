@@ -339,7 +339,12 @@ export const api = {
   variant: (question: string, answer: string, context_ref = "") => req<Variant>("POST", "/api/tutor/variant", { question, answer, context_ref }),
   addCard: (card: { question: string; answer: string; context_ref?: string; concepts?: string[]; source: string; restatement?: string; restate_verdict?: string }) =>
     req<{ id: number; due: string[] }>("POST", "/api/cards", card),
-  cards: () => req<(QaCard & { reviews: { id: number; due_on: string; done_at: string | null; result: string | null }[] })[]>("GET", "/api/cards"),
+  cards: () =>
+    req<(QaCard & { restatement?: string | null; restate_verdict?: string | null; reviews: { id: number; due_on: string; done_at: string | null; result: string | null }[] })[]>(
+      "GET",
+      "/api/cards",
+    ),
+  tutorLast: () => req<{ question: string; answer: string; at: string; context_ref: string | null; mode: string } | null>("GET", "/api/tutor/last"),
   cardsDue: () => req<QaCard[]>("GET", "/api/cards/due"),
   answerCard: (reviewId: number, result: "ok" | "again", answer = "") => req<{ ok: boolean }>("POST", `/api/cards/review/${reviewId}`, { result, answer }),
 };

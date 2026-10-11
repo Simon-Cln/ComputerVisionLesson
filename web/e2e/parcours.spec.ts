@@ -68,6 +68,14 @@ test("parcours module 1 de bout en bout", async ({ page }) => {
   await expect(page.getByText(/Chouette est hors ligne/)).toBeVisible();
   await page.keyboard.press("Escape");
 
+  // 5 bis. Accueil : l'équation est jouable au clavier, et tout se recalcule
+  await page.goto("/");
+  const out = page.getByTestId("eq-out");
+  await expect(out).toHaveText("0,707");
+  await page.getByRole("slider", { name: /^x1/ }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(out).not.toHaveText("0,707");
+
   // 6. Mode Studio : une vidéo s'ouvre en plein écran et se referme avec Échap
   await page.goto("/bibliotheque");
   await page.getByRole("button", { name: /Ouvrir l'extrait en mode Studio/ }).first().click();

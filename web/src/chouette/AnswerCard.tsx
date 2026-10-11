@@ -1,18 +1,9 @@
-import { useState } from "react";
-import { api, type Variant } from "../api";
-import Icon from "../components/Icons";
+import { useNavigate } from "react-router-dom";
 import Markdown from "../components/Markdown";
-import Trace, { AnswerSkeleton } from "./Thinking";
-import { normalizeMath, useChouette, type ChatMessage } from "../lib/chouette";
+import { normalizeMath, useChouette, type Anchor, type ChatMessage } from "../lib/chouette";
+import TraceLine from "./Thinking";
 
 /** Sections imposées au modèle en mode « réponse directe » ; les autres modes restent en un seul bloc. */
-const KINDS: Record<string, { cls: string; icon: string }> = {
-  "réponse": { cls: "sec-answer", icon: "sparkle" },
-  pourquoi: { cls: "sec-why", icon: "brain" },
-  exemple: { cls: "sec-example", icon: "notebook" },
-  "piège": { cls: "sec-trap", icon: "target" },
-};
-
 export function splitSections(text: string): { title: string | null; body: string }[] {
   const parts = text.split(/^###\s+(.+)$/m);
   const out: { title: string | null; body: string }[] = [];
@@ -21,192 +12,138 @@ export function splitSections(text: string): { title: string | null; body: strin
   return out;
 }
 
-const close = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b));
-function parseNum(s: string): number | null {
-  const t = s.replace(",", ".").replace("−", "-").replace(/\s/g, "");
-  const frac = t.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
-  if (frac) return Number(frac[1]) / Number(frac[2]);
-  const n = Number(t);
-  return Number.isFinite(n) && t !== "" ? n : null;
+/** Revenir au passage d'où vient la question : la page, puis le texte, surligné un instant. */
+export function useGoToAnchor() {
+  const nav = useNavigate();
+  const { setChatOpen } = useChouette();
+  return (a: Anchor) => {
+    setChatOpen(false);
+    if (window.location.pathname !== a.path) nav(a.path);
+    const needle = a.text.replace(/\s+/g, " ").trim().slice(0, 60);
+    let tries = 0;
+    const find = () => {
+      const walker = document.createTreeWalker(document.querySelector("main") ?? document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const i = (n.textContent ?? "").replace(/\s+/g, " ").indexOf(needle.slice(0, 24));
+        if (i < 0 || !n.parentElement) continue;
+        n.parentElement.scrollIntoView({ block: "center", behavior: "smooth" });
+        n.parentElement.classList.add("anchor-flash");
+        window.setTimeout(() => n.parentElement?.classList.remove("anchor-flash"), 2600);
+        return;
+      }
+      if (++tries < 12) window.setTimeout(find, 150); // la page se charge encore
+    };
+    window.setTimeout(find, 350);
+  };
 }
 
-export default function AnswerCard({ msg, compact = false }: { msg: ChatMessage; compact?: boolean }) {
-  const { say } = useChouette();
-  const [panel, setPanel] = useState<"none" | "restate" | "variant">("none");
-  const [restate, setRestate] = useState("");
-  const [verdict, setVerdict] = useState<{ verdict: string; manque: string; bravo: string } | null>(null);
-  const [variant, setVariant] = useState<Variant | null>(null);
-  const [vAnswer, setVAnswer] = useState("");
-  const [vResult, setVResult] = useState<boolean | null>(null);
-  const [saved, setSaved] = useState<string[] | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
+/** Un message du fil, rendu comme un document : étiquette dans la marge, texte à droite, filets entre les parties. */
+export default function AnswerCard({ msg }: { msg: ChatMessage; compact?: boolean }) {
+  const { retain, setIntent, busy } = useChouette();
+  const goTo = useGoToAnchor();
+
+  if (msg.role === "user")
+    return (
+      <div className="doc-row doc-user">
+        <span className="doc-tag">{msg.via === "redis" ? "Tu redis" : msg.via === "variante" ? "Ta réponse" : "Toi"}</span>
+        <div>
+          {msg.quote && (
+            <button type="button" className="doc-quote" onClick={() => msg.anchor && goTo(msg.anchor)} disabled={!msg.anchor} title={msg.anchor ? "Revenir à ce passage" : undefined}>
+              {msg.quote}
+              {msg.anchor && <span>revenir au passage ↗</span>}
+            </button>
+          )}
+          <p className="doc-question">{msg.text}</p>
+        </div>
+      </div>
+    );
+
+  if (msg.role === "offline")
+    return (
+      <div className="doc-row doc-note">
+        <span className="doc-tag">Hors ligne</span>
+        <p>{msg.text}</p>
+      </div>
+    );
+
+  if (msg.role === "verdict" && msg.verdict)
+    return (
+      <div className={`doc-row doc-verdict is-${msg.verdict.kind}`}>
+        <span className="doc-tag">Verdict</span>
+        <div>
+          <p className="doc-verdict-title">{msg.verdict.title}</p>
+          {msg.verdict.lines.map((l) => (
+            <p key={l}>{l}</p>
+          ))}
+        </div>
+      </div>
+    );
+
+  if (msg.role === "variant")
+    return (
+      <div className="doc-row">
+        <span className="doc-tag">Variante</span>
+        <div>
+          <div className="prose chat-prose">
+            <Markdown source={normalizeMath(msg.text)} />
+          </div>
+          <p className="doc-hint">Même mécanisme, autres valeurs. Réponds par un nombre dans la barre ; la valeur attendue est calculée par le serveur.</p>
+        </div>
+      </div>
+    );
 
   const sections = splitSections(normalizeMath(msg.text));
   const verified = msg.meta?.source === "verified";
-  const question = msg.question ?? "";
-
-  async function retain(extra: { restatement?: string; restate_verdict?: string } = {}) {
-    if (saved) return;
-    const r = await api.addCard({ question, answer: msg.text, context_ref: msg.contextRef, source: verified ? "verified" : "generated", ...extra });
-    setSaved(r.due);
-  }
-
-  async function checkRestate() {
-    setBusy(true);
-    setErr(null);
-    try {
-      const v = await api.restate(question, msg.text, restate, msg.contextRef);
-      setVerdict(v);
-      await retain({ restatement: restate, restate_verdict: v.verdict });
-      say(v.verdict === "juste" ? "Exactement. Je te la redonne dans un jour, puis trois, puis sept." : "Presque ! Regarde le morceau qui manque, puis ça repart en révision.", {
-        mood: v.verdict === "juste" ? "proof" : "hint",
-        ms: 5000,
-      });
-    } catch (e) {
-      setErr((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function loadVariant() {
-    setPanel("variant");
-    if (variant) return;
-    setBusy(true);
-    setErr(null);
-    try {
-      setVariant(await api.variant(question, msg.text, msg.contextRef));
-    } catch (e) {
-      setErr((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function checkVariant() {
-    if (!variant) return;
-    const n = parseNum(vAnswer);
-    const ok = n !== null && close(n, variant.expected);
-    setVResult(ok);
-    if (ok) say("Bravo, refait seul sur d'autres valeurs. C'est exactement ce qui fixe la notion.", { mood: "proof", ms: 4500 });
-  }
-
   return (
-    <div className={`answer ${compact ? "compact" : ""} ${msg.done ? "done" : "streaming"}`}>
-      {msg.meta && (
-        <div className="answer-head">
-          <span className={`src-badge ${verified ? "ok" : "gen"}`} title={verified ? msg.meta.solution?.verified_by : "Réponse rédigée par le modèle local, sans corrigé de référence"}>
-            <Icon name={verified ? "proof" : "sparkle"} size={13} />
-            {verified ? `Corrigé vérifié · ${msg.meta.solution?.title}` : "Générée · non vérifiée"}
-          </span>
-          <span className="mode-tag">{msg.meta.level_name}</span>
+    <article className={`doc ${msg.done ? "done" : "streaming"}`}>
+      <div className="doc-row doc-meta">
+        <span className="doc-tag">Chouette</span>
+        <div className="doc-meta-line">
+          {msg.meta && <span>{verified ? `corrigé vérifié · ${msg.meta.solution?.title}` : "générée · non vérifiée"}</span>}
+          {msg.meta && <span>{msg.meta.level_name}</span>}
+          <TraceLine steps={msg.steps ?? []} done={!!msg.done} />
         </div>
-      )}
-      <Trace steps={msg.steps ?? []} done={!!msg.done} />
-      {!msg.text && <AnswerSkeleton />}
-      <div className="answer-secs">
-        {sections.map((s, i) => {
-          const k = s.title ? KINDS[s.title.toLowerCase()] : undefined;
-          return (
-            <section key={i} className={`ans-sec ${k?.cls ?? ""}`} style={{ animationDelay: `${Math.min(i, 3) * 90}ms` }}>
-              {s.title && (
-                <h4>
-                  {k && <Icon name={k.icon} size={14} />} {s.title}
-                </h4>
-              )}
-              <div className="prose chat-prose">
-                <Markdown source={s.body} />
-              </div>
-            </section>
-          );
-        })}
       </div>
-
-      {msg.done && (
-        <div className="answer-actions">
-          <button className={`chip-btn ${panel === "restate" ? "on" : ""}`} onClick={() => setPanel(panel === "restate" ? "none" : "restate")}>
-            <Icon name="predict" size={14} /> Redis-le
-          </button>
-          <button className={`chip-btn ${panel === "variant" ? "on" : ""}`} onClick={loadVariant}>
-            <Icon name="joystick" size={14} /> Variante
-          </button>
-          <button className={`chip-btn ${saved ? "on" : ""}`} onClick={() => retain()} disabled={!!saved}>
-            <Icon name="clock" size={14} /> {saved ? "En révision" : "Retenir"}
-          </button>
-          <button className="chip-btn ghost" onClick={() => navigator.clipboard?.writeText(msg.text)} title="Copier la réponse">
-            Copier
-          </button>
-        </div>
-      )}
-
-      {panel === "restate" && (
-        <div className="answer-panel">
-          <label className="ap-label" htmlFor={`rs-${msg.id}`}>
-            Dis-le avec tes mots, en une ou deux phrases. C'est en le reformulant qu'on retient.
-          </label>
-          <textarea id={`rs-${msg.id}`} rows={2} value={restate} onChange={(e) => setRestate(e.target.value)} placeholder="Pour moi, ça veut dire que…" />
-          <div className="row" style={{ justifyContent: "space-between" }}>
-            <span className="dim" style={{ fontSize: 12 }}>
-              Ajouté ensuite aux révisions J+1, J+3, J+7.
-            </span>
-            <button className="btn small primary" onClick={checkRestate} disabled={busy || restate.trim().length < 8}>
-              {busy ? "Je compare…" : "Comparer"}
-            </button>
+      {!msg.text && (
+        <div className="doc-row">
+          <span className="doc-tag" />
+          <div className="doc-skeleton" aria-hidden="true">
+            <span />
+            <span />
+            <span />
           </div>
-          {verdict && (
-            <div className={`verdict v-${verdict.verdict === "juste" ? "ok" : verdict.verdict === "presque" ? "mid" : "bad"}`}>
-              <strong>{verdict.verdict === "juste" ? "Juste" : verdict.verdict === "presque" ? "Presque" : "À revoir"}</strong>
-              {verdict.bravo && <span>{verdict.bravo}</span>}
-              {verdict.manque && (
-                <span>
-                  <em>Il manque :</em> {verdict.manque}
-                </span>
-              )}
-            </div>
-          )}
         </div>
       )}
-
-      {panel === "variant" && (
-        <div className="answer-panel">
-          {busy && !variant && <span className="dim">Je prépare une variante… (la réponse est calculée par le serveur, pas devinée)</span>}
-          {variant && (
-            <>
-              <span className="ap-label">Même mécanisme, autres valeurs :</span>
-              <div className="prose chat-prose">
-                <Markdown source={normalizeMath(variant.question)} />
-              </div>
-              <div className="row">
-                <input
-                  type="text"
-                  value={vAnswer}
-                  onChange={(e) => {
-                    setVAnswer(e.target.value);
-                    setVResult(null);
-                  }}
-                  onKeyDown={(e) => e.key === "Enter" && checkVariant()}
-                  placeholder="Ta réponse (nombre)"
-                  style={{ flex: 1 }}
-                />
-                <button className="btn small primary" onClick={checkVariant} disabled={!vAnswer.trim()}>
-                  Vérifier
-                </button>
-              </div>
-              {vResult !== null && (
-                <div className={`verdict ${vResult ? "v-ok" : "v-bad"}`}>
-                  <strong>{vResult ? "Juste" : "Pas encore"}</strong>
-                  <span>
-                    Réponse : {variant.answer} · {variant.method || variant.expr}
-                  </span>
-                </div>
-              )}
-            </>
-          )}
+      {sections.map((s, i) => (
+        <section key={i} className="doc-row doc-sec">
+          <span className="doc-tag">{s.title ?? ""}</span>
+          <div className="prose chat-prose">
+            <Markdown source={s.body} />
+          </div>
+        </section>
+      ))}
+      {msg.done && (
+        <div className="doc-row doc-actions">
+          <span className="doc-tag" />
+          <div>
+            <button type="button" onClick={() => setIntent("restate")} disabled={busy}>
+              Redis-le
+            </button>
+            <button type="button" onClick={() => setIntent("variant")} disabled={busy}>
+              Variante
+            </button>
+            <button type="button" onClick={() => void retain(msg.id)} disabled={!!msg.saved}>
+              {msg.saved ? "En révision" : "Retenir"}
+            </button>
+            <button type="button" onClick={() => void navigator.clipboard?.writeText(msg.text)}>
+              Copier
+            </button>
+            {msg.saved && (
+              <span className="doc-saved">révisions : {msg.saved.map((d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })).join(", ")}</span>
+            )}
+          </div>
         </div>
       )}
-      {saved && <p className="answer-saved">Révisions prévues le {saved.map((d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })).join(", ")}.</p>}
-      {err && <p className="answer-err">{err}</p>}
-    </div>
+    </article>
   );
 }

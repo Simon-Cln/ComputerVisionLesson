@@ -12,7 +12,7 @@ export default function SelectionAsk() {
       const text = s?.toString().trim() ?? "";
       if (!s || s.rangeCount === 0 || text.length < 3 || text.length > 600) return setSel(null);
       const node = s.anchorNode instanceof Element ? s.anchorNode : s.anchorNode?.parentElement;
-      if (!node?.closest("main .prose, main .lesson-body, main .answer") || node.closest("textarea, input, .cm-editor, .dock")) return setSel(null);
+      if (!node?.closest("main .prose, main .lesson-prose, main .lesson-body") || node.closest("textarea, input, .cm-editor, .dock")) return setSel(null);
       const r = s.getRangeAt(0).getBoundingClientRect();
       setSel({ text, x: r.left + r.width / 2, y: r.top });
     };
@@ -35,7 +35,7 @@ export default function SelectionAsk() {
 
   if (!sel) return null;
   const go = (q: string, mode?: "direct" | "pas_a_pas") => {
-    void ask(q, { quote: sel.text, mode });
+    void ask(q, { quote: sel.text, mode, anchor: { path: window.location.pathname, text: sel.text } });
     window.getSelection()?.removeAllRanges();
     setSel(null);
   };

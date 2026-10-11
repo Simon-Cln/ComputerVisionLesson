@@ -1,81 +1,52 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { TutorStep } from "../api";
-import Avatar from "./Avatar";
 
-/* Trace de la réponse : les étapes que le serveur exécute réellement (événements « step » du flux),
-   affichées au fil de l'eau comme des appels d'outils. Rien n'est simulé : durées et résultats viennent du serveur. */
+/* Trace de la réponse : les étapes que le serveur exécute réellement (événements « step » du flux).
+   Une seule ligne : l'étape en cours remplace la précédente, puis la ligne se fige en résumé. Un clic déplie le détail. */
 const LABEL: Record<string, string> = {
-  lire_contexte: "Lire la page ouverte",
-  chercher_corrige: "Chercher un corrigé vérifié",
-  chercher_dans_le_cours: "Chercher dans le cours",
-  generer: "Rédiger la réponse",
+  lire_contexte: "lit la page ouverte",
+  chercher_corrige: "cherche un corrigé vérifié",
+  chercher_dans_le_cours: "cherche dans le cours",
+  generer: "rédige la réponse",
 };
-const fmtMs = (ms?: number) => (ms === undefined ? "" : ms < 0.1 ? "< 0,1 ms" : ms < 1000 ? `${ms < 10 ? ms.toFixed(1) : Math.round(ms)} ms` : `${(ms / 1000).toFixed(1).replace(".", ",")} s`);
+const fmtMs = (ms?: number) =>
+  ms === undefined ? "" : ms < 0.1 ? "< 0,1 ms" : ms < 1000 ? `${ms < 10 ? ms.toFixed(1).replace(".", ",") : Math.round(ms)} ms` : `${(ms / 1000).toFixed(1).replace(".", ",")} s`;
 
-export default function Trace({ steps, done }: { steps: TutorStep[]; done: boolean }) {
-  const [open, setOpen] = useState(true);
-  useEffect(() => {
-    if (done) setOpen(false); // la réponse est là : la trace se replie, un clic la rouvre
-  }, [done]);
-  const running = steps.find((s) => s.status === "running");
+export default function TraceLine({ steps, done }: { steps: TutorStep[]; done: boolean }) {
+  const [open, setOpen] = useState(false);
+  if (!steps.length) return <span className="trace-line is-live">prépare sa réponse</span>;
+  const current = steps.find((s) => s.status === "running") ?? steps[steps.length - 1];
   const total = steps.reduce((a, s) => a + (s.ms ?? 0), 0);
-  const title = done ? `${steps.length} étapes · ${fmtMs(total)}` : running ? `${LABEL[running.tool] ?? running.tool}…` : "Chouette prépare sa réponse…";
-
+  const failed = steps.some((s) => s.status === "error");
+  const label = done || failed ? `${steps.length} étapes · ${fmtMs(total)}` : LABEL[current.tool] ?? current.tool;
   return (
-    <div className={`trace ${done ? "is-done" : "is-live"}`}>
-      <button type="button" className="trace-head" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <span className="trace-orb" aria-hidden="true">
-          {!done && (
-            <svg viewBox="0 0 40 40" className="trace-ring">
-              <circle cx="20" cy="20" r="18" pathLength={100} />
-            </svg>
-          )}
-          <Avatar mood={done ? "idle" : "thinking"} size={26} />
-        </span>
-        <span className={`trace-title ${done ? "" : "shimmer"}`}>{title}</span>
-        <span className={`trace-chevron ${open ? "open" : ""}`} aria-hidden="true">
-          ›
+    <>
+      <button type="button" className={`trace-line ${done || failed ? "" : "is-live"}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span key={label} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
+            {label}
+          </motion.span>
+        </AnimatePresence>
+        <span className={`trace-caret ${open ? "open" : ""}`} aria-hidden="true">
+          ↓
         </span>
       </button>
       <AnimatePresence initial={false}>
         {open && (
-          <motion.ol
-            className="trace-list"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.35, ease: [0.19, 1, 0.22, 1] }}
-          >
+          <motion.ol className="trace-detail" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: [0.19, 1, 0.22, 1] }}>
             {steps.map((s) => (
-              <motion.li key={s.id} className={`trace-row is-${s.status}`} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }}>
-                <span className="trace-mark" aria-hidden="true" />
-                <span className="trace-body">
-                  <span className="trace-call">
-                    <strong>{LABEL[s.tool] ?? s.tool}</strong>
-                    <code>
-                      {s.tool}({s.arg ? `"${s.arg.length > 44 ? s.arg.slice(0, 44) + "…" : s.arg}"` : ""})
-                    </code>
-                  </span>
-                  {s.result && <span className="trace-result">{s.result}</span>}
-                </span>
-                <span className="trace-ms">{s.status === "running" ? "en cours" : s.status === "error" ? "échec" : fmtMs(s.ms)}</span>
-              </motion.li>
+              <li key={s.id}>
+                <code>
+                  {s.tool}({s.arg ? `"${s.arg.length > 48 ? s.arg.slice(0, 48) + "…" : s.arg}"` : ""})
+                </code>
+                <span>{s.result ?? (s.status === "running" ? "en cours" : "")}</span>
+                <em>{s.status === "error" ? "échec" : fmtMs(s.ms)}</em>
+              </li>
             ))}
           </motion.ol>
         )}
       </AnimatePresence>
-    </div>
-  );
-}
-
-/** Squelette de réponse, le temps que les premiers mots arrivent. */
-export function AnswerSkeleton() {
-  return (
-    <div className="ans-skeleton" aria-hidden="true">
-      {[78, 92, 64].map((w, k) => (
-        <span key={k} style={{ width: `${w}%`, animationDelay: `${k * 120}ms` }} />
-      ))}
-    </div>
+    </>
   );
 }

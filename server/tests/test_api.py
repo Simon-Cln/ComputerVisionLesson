@@ -225,3 +225,30 @@ def test_m01_solutions_are_linked_to_their_cells():
     idx = build_index(c)
     assert find_solution(c, idx, "je bloque", "nb-01-micrograd#c4-1")["id"] == "sol-m01-backward"
     assert find_solution(c, idx, "comment marche la passe arrière, tri topologique et graine ?", "")["id"] == "sol-m01-backward"
+
+
+def test_tutor_last_excludes_notebook_cells(env):
+    """L'accueil montre le dernier échange, jamais un échange sur une cellule (il pourrait contenir un corrigé)."""
+    client, *_ = env
+    assert client.get("/api/tutor/last").json() is None
+    from saccade.db import now
+    conn = client.app.state.conn if hasattr(client.app.state, "conn") else None
+    if conn is None:
+        pytest.skip("connexion non exposée par l'application de test")
+    for ref, q, a in [("m01-backprop/s1", "C'est quoi un gradient ?", "La pente de la perte."),
+                      ("nb-01-micrograd#c4-1", "Donne la solution", "def backward(self): ...")]:
+        for role, text in (("user", q), ("tutor", a)):
+            conn.execute("INSERT INTO tutor_turn(session_id,context_ref,role,mode,help_level,text,at) VALUES(?,?,?,?,?,?,?)",
+                         ("s", ref, role, "direct", 3, text, now()))
+    last = client.get("/api/tutor/last").json()
+    assert last["question"] == "C'est quoi un gradient ?" and last["answer"] == "La pente de la perte."
+
+
+def test_cards_listing_returns_reviews_and_restatement(env):
+    client, *_ = env
+    r = client.post("/api/cards", json={"question": "q", "answer": "a", "context_ref": "m01-backprop/s1", "concepts": ["gradient"],
+                                        "source": "generated", "restatement": "avec mes mots", "restate_verdict": "juste"})
+    assert r.status_code == 200
+    cards = client.get("/api/cards").json()
+    assert cards[0]["restatement"] == "avec mes mots" and cards[0]["restate_verdict"] == "juste"
+    assert cards[0]["concept_ids"] == ["gradient"] and len(cards[0]["reviews"]) == 3

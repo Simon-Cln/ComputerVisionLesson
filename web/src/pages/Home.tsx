@@ -1,15 +1,11 @@
 // Accueil = cockpit, mis en page comme un site éditorial (Podium) : héros, cartes empilées, différence, outils.
-import { lazy, Suspense, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
 import Icon, { TRACK_ICON } from "../components/Icons";
 import { ElbowArrow, Glyph } from "../components/LineArt";
-
-const HeroFlow = lazy(() => import("../diagrams/HeroGraph"));
-const AskFlow = lazy(() => import("../diagrams/AskDiagram"));
-const RestateGauge = lazy(() => import("../diagrams/RestateGauge"));
-const ReplayCurve = lazy(() => import("../diagrams/ReplayCurve"));
-const Lazy = ({ children }: { children: ReactNode }) => <Suspense fallback={<div className="flow-placeholder" />}>{children}</Suspense>;
+import { AskFragment, ReplayStrip, RestateFragment } from "../home/Fragments";
+import NeuronEquation from "../home/NeuronEquation";
 import Avatar from "../chouette/Avatar";
 import { useLoad } from "../lib/data";
 import { useChouette, useTutorContext } from "../lib/chouette";
@@ -65,7 +61,7 @@ export default function Home() {
       label: "Une réponse, tout de suite",
       text: "Pose ta question depuis n’importe quelle page. Chouette voit le passage que tu lis et répond en quatre temps : la réponse, le pourquoi, un exemple, le piège. Un badge indique si la réponse vient d’un corrigé vérifié ou si elle est générée.",
       cta: "Poser une question",
-      art: <Lazy><AskFlow /></Lazy>,
+      art: <AskFragment />,
       run: () => setChatOpen(true),
     },
     {
@@ -73,7 +69,7 @@ export default function Home() {
       label: "Avec tes mots, en 30 secondes",
       text: "Reformule en une phrase. Chouette compare avec la réponse et te montre le morceau qui manque. C’est ce qui fait passer de « j’ai lu » à « j’ai compris ».",
       cta: "Essayer sur un exemple",
-      art: <Lazy><RestateGauge /></Lazy>,
+      art: <RestateFragment />,
       run: () => void ask("C'est quoi un gradient, en une minute ?"),
     },
     {
@@ -81,7 +77,7 @@ export default function Home() {
       label: "Variante, puis J+1 · J+3 · J+7",
       text: "Une variante avec d’autres valeurs, dont la réponse est calculée par le serveur et non devinée par le modèle. Puis la question revient toute seule à J+1, J+3 et J+7.",
       cta: due ? `${due} révision${due > 1 ? "s" : ""} aujourd’hui` : "Voir mes révisions",
-      art: <Lazy><ReplayCurve /></Lazy>,
+      art: <ReplayStrip />,
       to: "/progression",
     },
   ];
@@ -134,9 +130,7 @@ export default function Home() {
               </ul>
             </div>
             <div className="hx-art">
-              <Lazy>
-                <HeroFlow />
-              </Lazy>
+              <NeuronEquation />
             </div>
           </div>
         </div>

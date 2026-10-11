@@ -485,6 +485,18 @@ Réponds en JSON strict : {"title":"...","nodes":[{"id":"n1","label":"...","deta
         ctx["maitrise"] = [{"concept": x["concept_id"], "état": x["state"]} for x in M().all() if x["state"] != "unseen"]
         return ctx
 
+    @app.get("/api/tutor/last")
+    def tutor_last():
+        """Dernier échange terminé avec le tuteur (pour l'accueil). Les échanges sur une cellule de notebook sont
+        exclus : ils peuvent contenir un corrigé, qui n'est servi que sur demande."""
+        r = conn.execute(
+            "SELECT t.text answer, t.at, t.context_ref, t.mode,"
+            " (SELECT u.text FROM tutor_turn u WHERE u.session_id=t.session_id AND u.role='user' AND u.id<t.id"
+            "  ORDER BY u.id DESC LIMIT 1) question"
+            " FROM tutor_turn t WHERE t.role='tutor' AND t.text<>'' AND t.mode IN ('direct','pas_a_pas','indice')"
+            " AND COALESCE(t.context_ref,'') NOT LIKE 'nb-%' ORDER BY t.id DESC LIMIT 1").fetchone()
+        return dict(r) if r and r["question"] else None
+
     @app.post("/api/tutor/message")
     async def tutor_message(body: TutorIn):
         mode = body.mode if body.mode in MODES else "direct"
@@ -554,7 +566,8 @@ Réponds en JSON strict : {"title":"...","nodes":[{"id":"n1","label":"...","deta
     def list_cards():
         cards = rows(conn.execute("SELECT * FROM qa_card ORDER BY id DESC LIMIT 200"))
         for c in cards:
-            c["concept_ids"] = json.loads(c["concept_ids"])
+            if isinstance(c["concept_ids"], str):  # `rows` décode déjà certaines colonnes JSON
+                c["concept_ids"] = json.loads(c["concept_ids"])
             c["reviews"] = rows(conn.execute("SELECT * FROM qa_review WHERE card_id=? ORDER BY due_on", (c["id"],)))
         return cards
 
