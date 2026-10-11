@@ -83,7 +83,7 @@ export default function CommandBar() {
   const showOwl = mode !== "hidden";
 
   return (
-    <div className={`dock ${chatOpen ? "open" : ""} ${busy ? "busy" : ""}`} role="complementary" aria-label="Chouette, ton tuteur">
+    <div className={`dock ${chatOpen ? "open" : ""} ${busy ? "busy" : ""} ${messages.length ? "has-answer" : ""}`} role="complementary" aria-label="Chouette, ton tuteur">
       {speech && !chatOpen && (
         <div className="dock-speech" key={speech.id} role="status">
           {showOwl && <Avatar mood={mood} size={104} className="dock-speech-owl" />}

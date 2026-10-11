@@ -1,51 +1,41 @@
-import { arc } from "d3-shape";
 import { scaleLinear } from "d3-scale";
-import { useStepper } from "./shared";
+import { motion } from "motion/react";
+import { Label, Line, Sheet } from "./kit";
 
-/* Redis : Chouette compare ta phrase aux idées clés de la réponse et montre ce qui manque.
-   Exemple réel de question ; la couverture est calculée à partir de la liste ci-dessous. */
+/* Redis : ta phrase est comparée aux idées clés de la réponse. Exemple réel ; la couverture est calculée. */
 const IDEAS = [
   { text: "une seule passe arrière suffit", ok: true },
   { text: "règle de la chaîne, nœud par nœud", ok: true },
   { text: "réutilise les valeurs du forward", ok: false },
   { text: "coût du même ordre qu'un forward", ok: true },
 ];
-const SAID = "« On remonte une fois le graphe en appliquant la règle de la chaîne, ça coûte à peu près une passe avant. »";
+const SAID = "« On remonte une fois le graphe avec la règle de la chaîne, ça coûte à peu près une passe avant. »";
 
 export default function RestateGauge() {
-  const { ref, step } = useStepper(IDEAS.length + 1, 700, 5);
-  const shown = IDEAS.slice(0, step);
-  const covered = shown.filter((i) => i.ok).length / IDEAS.length;
-  const angle = scaleLinear().domain([0, 1]).range([-Math.PI * 0.75, Math.PI * 0.75]);
-  const track = arc()({ innerRadius: 62, outerRadius: 74, startAngle: angle(0), endAngle: angle(1) }) ?? "";
-  const fill = arc().cornerRadius(6)({ innerRadius: 62, outerRadius: 74, startAngle: angle(0), endAngle: angle(covered) }) ?? "";
-  const ticks = IDEAS.map((_, i) => angle((i + 1) / IDEAS.length));
+  const covered = IDEAS.filter((i) => i.ok).length / IDEAS.length;
+  const x = scaleLinear().domain([0, 1]).range([20, 540]);
   return (
-    <div className="viz-card" ref={ref}>
-      <p className="viz-quote">{SAID}</p>
-      <div className="viz-row">
-        <svg viewBox="-90 -84 180 150" className="gauge" aria-hidden="true">
-          <path d={track} className="g-track" />
-          <path d={fill} className="g-fill" />
-          {ticks.map((a, i) => (
-            <line key={i} x1={Math.sin(a) * 58} y1={-Math.cos(a) * 58} x2={Math.sin(a) * 78} y2={-Math.cos(a) * 78} className="g-tick" />
-          ))}
-          <text y="2" textAnchor="middle" className="g-num">
-            {Math.round(covered * 100)} %
-          </text>
-          <text y="22" textAnchor="middle" className="g-sub">
-            des idées clés
-          </text>
-        </svg>
-        <ul className="viz-ideas">
-          {IDEAS.map((i, k) => (
-            <li key={i.text} className={k < step ? (i.ok ? "ok" : "miss") : ""}>
-              <span>{k < step ? (i.ok ? "✓" : "manque") : "·"}</span>
-              {i.text}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+    <figure className="dg-fig">
+      <p className="dg-quote">{SAID}</p>
+      <Sheet w={560} h={176} label={`Couverture des idées clés : ${Math.round(covered * 100)} %`}>
+        {IDEAS.map((idea, k) => {
+          const y = 22 + k * 28;
+          return (
+            <g key={idea.text}>
+              <Line d={`M20 ${y - 9}h12v12h-12z`} i={k} dim={!idea.ok} />
+              {idea.ok && <Line d={`M23 ${y - 3}l3 3l5 -6`} i={k + 3} />}
+              <Label x={44} y={y + 1} i={k} cls={idea.ok ? "dg-val" : "dg-val miss"}>{idea.text}</Label>
+              {!idea.ok && <Label x={540} y={y + 1} i={k + 2} anchor="end" cls="dg-cap">manque</Label>}
+            </g>
+          );
+        })}
+        {/* règle graduée */}
+        <Line d={`M${x(0)} 148H${x(1)}`} i={5} dim />
+        {[0, 0.25, 0.5, 0.75, 1].map((t, k) => <Line key={t} d={`M${x(t)} 143v10`} i={6 + k} dim />)}
+        <motion.path d={`M${x(0)} 148H${x(covered)}`} className="dg-strong" variants={{ hidden: { pathLength: 0 }, visible: { pathLength: 1, transition: { delay: 0.9, duration: 1.1, ease: [0.19, 1, 0.22, 1] } } }} />
+        <Label x={x(covered)} y={134} i={9} anchor="middle" cls="dg-num">{Math.round(covered * 100)} %</Label>
+        <Label x={x(0)} y={170} i={9} cls="dg-cap">idées clés retrouvées</Label>
+      </Sheet>
+    </figure>
   );
 }

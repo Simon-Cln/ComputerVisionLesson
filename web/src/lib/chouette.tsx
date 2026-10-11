@@ -1,7 +1,7 @@
 // Contexte partagé de Chouette : ce que Simon regarde (pour le tuteur), humeur de l'avatar, messages ponctuels
 // et conversation. Humeur et messages ponctuels viennent d'ÉVÉNEMENTS RÉELS (check, prédiction, révision), jamais du LLM.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { api, tutorStream, type TutorMeta } from "../api";
+import { api, tutorStream, type TutorMeta, type TutorStep } from "../api";
 
 export type Mood = "idle" | "listening" | "thinking" | "question" | "hint" | "proof" | "sad" | "offline";
 export type AvatarMode = "3d" | "image" | "hidden";
@@ -27,6 +27,8 @@ export interface ChatMessage {
   question?: string;
   quote?: string;
   meta?: TutorMeta;
+  /** trace des étapes exécutées par le serveur pour cette réponse */
+  steps?: TutorStep[];
   contextLabel?: string;
   contextRef?: string;
   done?: boolean;
@@ -181,6 +183,7 @@ export function ChouetteProvider({ children }: { children: ReactNode }) {
       try {
         for await (const ev of tutorStream({ session_id: await getSession(), context_kind: ctx.kind, context_ref: ctx.ref, message, mode: m })) {
           if (ev.type === "meta") patch((x) => ({ ...x, meta: ev }));
+          else if (ev.type === "step") patch((x) => ({ ...x, steps: [...(x.steps ?? []).filter((s) => s.id !== ev.id), ev] }));
           else if (ev.type === "text") patch((x) => ({ ...x, text: x.text + ev.text }));
           else if (ev.type === "offline") {
             setOnline(false);

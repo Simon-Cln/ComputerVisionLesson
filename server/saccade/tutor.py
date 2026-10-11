@@ -11,6 +11,7 @@ Règles codées ici (et non confiées au modèle) :
 
 from __future__ import annotations
 
+import time
 import ast
 import json
 import math
@@ -141,7 +142,8 @@ class Tutor:
             return False
 
     async def stream(self, *, session_id: str, context_ref: str, context_kind: str, context: dict,
-                     message: str, mode: str, solution: dict | None = None) -> AsyncIterator[str]:
+                     message: str, mode: str, solution: dict | None = None,
+                     trace: list[dict] | None = None) -> AsyncIterator[str]:
         role = ROLE_BY_CONTEXT.get(context_kind, "professeur")
         level = self.level(mode)
         self.log(session_id, context_ref, "user", mode, level, message)
@@ -150,7 +152,12 @@ class Tutor:
                 "solution": {"id": solution["id"], "title": solution.get("title", ""),
                              "verified_by": solution.get("verified_by", ""),
                              "verified_on": str(solution.get("verified_on", ""))} if solution else None}
+        for ev in trace or []:
+            yield json.dumps(ev, ensure_ascii=False) + "\n"
         yield json.dumps(meta, ensure_ascii=False) + "\n"
+        gen_step = {"type": "step", "id": "generer", "tool": "generer", "arg": self.model, "status": "running"}
+        yield json.dumps(gen_step, ensure_ascii=False) + "\n"
+        t_gen = time.perf_counter()
         messages = [{"role": "system", "content": self.system_prompt(mode, role, context, solution)}]
         messages += self.history(session_id)[:-1]  # le dernier tour user vient d'être loggé
         messages.append({"role": "user", "content": message})
@@ -173,10 +180,13 @@ class Tutor:
                         if chunk.get("done"):
                             break
         except (httpx.HTTPError, OSError) as exc:
+            yield json.dumps({**gen_step, "status": "error", "result": "modèle local injoignable"}, ensure_ascii=False) + "\n"
             yield json.dumps({"type": "offline", "text": OFFLINE.format(model=self.model, exc=exc)}, ensure_ascii=False) + "\n"
             yield json.dumps({"type": "done"}) + "\n"
             return
         self.log(session_id, context_ref, "tutor", mode, level, "".join(full))
+        yield json.dumps({**gen_step, "status": "done", "ms": round((time.perf_counter() - t_gen) * 1000, 1),
+                          "result": f"{len(full)} fragments reçus du modèle local"}, ensure_ascii=False) + "\n"
         yield json.dumps({"type": "done"}) + "\n"
 
     # ------------------------------------------------------------ Redis / Rejoue (réponses JSON courtes)

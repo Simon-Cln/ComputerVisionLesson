@@ -5,8 +5,8 @@ import { api } from "../api";
 import Icon, { TRACK_ICON } from "../components/Icons";
 import { ElbowArrow, Glyph } from "../components/LineArt";
 
-const HeroFlow = lazy(() => import("../diagrams/HeroFlow"));
-const AskFlow = lazy(() => import("../diagrams/AskFlow"));
+const HeroFlow = lazy(() => import("../diagrams/HeroGraph"));
+const AskFlow = lazy(() => import("../diagrams/AskDiagram"));
 const RestateGauge = lazy(() => import("../diagrams/RestateGauge"));
 const ReplayCurve = lazy(() => import("../diagrams/ReplayCurve"));
 const Lazy = ({ children }: { children: ReactNode }) => <Suspense fallback={<div className="flow-placeholder" />}>{children}</Suspense>;

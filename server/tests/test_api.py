@@ -199,8 +199,14 @@ def test_tutor_offline_is_explicit(env):
     r = client.post("/api/tutor/message", json={"session_id": "s", "context_kind": "section", "context_ref": "m01-backprop/s1",
                                                 "message": "je bloque"})
     lines = [json.loads(l) for l in r.text.splitlines() if l]
-    assert lines[0]["type"] == "meta" and lines[0]["mode"] == "direct" and lines[0]["source"] == "generated"
+    meta = next(l for l in lines if l["type"] == "meta")
+    assert meta["mode"] == "direct" and meta["source"] == "generated"
     assert any(l["type"] == "offline" for l in lines)
+    # la trace : les étapes réellement exécutées, avec une durée mesurée, puis la génération qui échoue hors ligne
+    steps = [l for l in lines if l["type"] == "step"]
+    assert [s["tool"] for s in steps[:3]] == ["lire_contexte", "chercher_corrige", "chercher_dans_le_cours"]
+    assert all(s["status"] == "done" and s["ms"] >= 0 for s in steps[:3])
+    assert steps[-1]["tool"] == "generer" and steps[-1]["status"] == "error"
 
 
 def test_variant_answer_is_computed_safely():

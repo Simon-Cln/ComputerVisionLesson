@@ -354,7 +354,18 @@ export interface TutorMeta {
   solution: { id: string; title: string; verified_by: string; verified_on: string } | null;
 }
 
-export type TutorEvent = TutorMeta | { type: "text"; text: string } | { type: "offline"; text: string } | { type: "done" };
+/** Étape réellement exécutée par le serveur (lecture du contexte, recherches, génération), avec sa durée mesurée. */
+export interface TutorStep {
+  type: "step";
+  id: string;
+  tool: string;
+  arg: string;
+  status: "running" | "done" | "error";
+  ms?: number;
+  result?: string;
+}
+
+export type TutorEvent = TutorMeta | TutorStep | { type: "text"; text: string } | { type: "offline"; text: string } | { type: "done" };
 
 export interface Variant {
   question: string;

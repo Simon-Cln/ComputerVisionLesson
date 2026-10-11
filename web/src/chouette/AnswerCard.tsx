@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api, type Variant } from "../api";
 import Icon from "../components/Icons";
 import Markdown from "../components/Markdown";
-import Thinking, { AnswerSkeleton } from "./Thinking";
+import Trace, { AnswerSkeleton } from "./Thinking";
 import { normalizeMath, useChouette, type ChatMessage } from "../lib/chouette";
 
 /** Sections imposées au modèle en mode « réponse directe » ; les autres modes restent en un seul bloc. */
@@ -103,12 +103,8 @@ export default function AnswerCard({ msg, compact = false }: { msg: ChatMessage;
           <span className="mode-tag">{msg.meta.level_name}</span>
         </div>
       )}
-      {!msg.text && (
-        <>
-          <Thinking verified={verified} />
-          <AnswerSkeleton />
-        </>
-      )}
+      <Trace steps={msg.steps ?? []} done={!!msg.done} />
+      {!msg.text && <AnswerSkeleton />}
       <div className="answer-secs">
         {sections.map((s, i) => {
           const k = s.title ? KINDS[s.title.toLowerCase()] : undefined;

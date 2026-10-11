@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 import json
 import uuid
 from contextlib import asynccontextmanager
@@ -487,14 +488,33 @@ Réponds en JSON strict : {"title":"...","nodes":[{"id":"n1","label":"...","deta
     @app.post("/api/tutor/message")
     async def tutor_message(body: TutorIn):
         mode = body.mode if body.mode in MODES else "direct"
+        # trace : les étapes réellement exécutées avant la génération, avec leur durée mesurée
+        trace: list[dict] = []
+
+        def step(tool: str, arg: str, t0: float, result: str) -> None:
+            trace.append({"type": "step", "id": tool, "tool": tool, "arg": arg, "status": "done",
+                          "ms": round((time.perf_counter() - t0) * 1000, 1), "result": result})
+
+        t0 = time.perf_counter()
         ctx = _tutor_context(body.context_kind, body.context_ref)
+        seen = [k for k in ctx if k not in ("type", "ref")]
+        step("lire_contexte", body.context_ref or body.context_kind, t0,
+             f"{len(seen)} élément(s) : {', '.join(seen)}" if seen else "aucun contenu associé à cette page")
+
+        t0 = time.perf_counter()
         solution = find_solution(content(), state["index"], body.message, body.context_ref)
+        step("chercher_corrige", body.message[:80], t0,
+             f"trouvé : {solution.get('title', solution['id'])}" if solution else "aucun corrigé vérifié ne correspond")
+
+        t0 = time.perf_counter()
         related = [{"id": d.id, "kind": d.kind, "title": d.title}
                    for _, d in state["index"].search(body.message, k=3, kinds={"section", "concept"})]
+        step("chercher_dans_le_cours", body.message[:80], t0,
+             " · ".join(r["title"] for r in related) if related else "aucun passage lié")
         if related:
             ctx["passages_du_cours_lies"] = [r["title"] for r in related]
         gen = tutor.stream(session_id=body.session_id, context_ref=body.context_ref, context_kind=body.context_kind,
-                           context=ctx, message=body.message, mode=mode, solution=solution)
+                           context=ctx, message=body.message, mode=mode, solution=solution, trace=trace)
         return StreamingResponse(gen, media_type="application/x-ndjson")
 
     async def _llm(call):
