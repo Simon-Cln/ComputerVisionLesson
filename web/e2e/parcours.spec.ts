@@ -68,13 +68,14 @@ test("parcours module 1 de bout en bout", async ({ page }) => {
   await expect(page.getByText(/Chouette est hors ligne/)).toBeVisible();
   await page.keyboard.press("Escape");
 
-  // 5 bis. Accueil : l'équation est jouable au clavier, et tout se recalcule
+  // 5 bis. Accueil : la règle du parcours (un trait par leçon) nomme la leçon et y mène
   await page.goto("/");
-  const out = page.getByTestId("eq-out");
-  await expect(out).toHaveText("0,707");
-  await page.getByRole("slider", { name: /^x1/ }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(out).not.toHaveText("0,707");
+  const tick = page.locator(".ruler-tick").first();
+  await expect(page.locator(".ruler-tick")).toHaveCount(146);
+  await tick.focus();
+  await expect(page.locator(".ruler-caption")).toContainText("C'est quoi un vecteur");
+  await tick.press("Enter");
+  await expect(page).toHaveURL(/\/lecons\/f0-1/);
 
   // 6. Mode Studio : une vidéo s'ouvre en plein écran et se referme avec Échap
   await page.goto("/bibliotheque");

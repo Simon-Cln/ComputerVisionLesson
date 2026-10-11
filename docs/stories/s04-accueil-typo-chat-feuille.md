@@ -5,7 +5,7 @@ Plan : `~/.claude/plans/snazzy-singing-nebula.md`. Demande de Simon : les schém
 ## Gate
 | UNIT | VERDICT | REASON | EVIDENCE | SCOPE |
 |---|---|---|---|---|
-| Équation jouable (header) | accepté | valeurs et gradients calculés, glisser ou flèches | `web/src/home/neuron.test.ts` (gradient analytique = différences finies, 3 points) ; e2e (flèche droite change le résultat) ; capture | `web/src/home/{neuron.ts,NeuronEquation.tsx}` |
+| Règle du parcours (header) | accepté | remplace l'équation jouable, que Simon a jugée étrangère au site : un trait par leçon, jaune si lue, titre au survol, clic pour ouvrir | e2e (146 traits, titre affiché au focus, Entrée ouvre la leçon) ; capture | `web/src/home/PathRuler.tsx` |
 | Trois fragments réels | accepté | données de Simon si elles existent, sinon « exemple » affiché ; aucun corrigé sur l'accueil | `GET /api/tutor/last` exclut les échanges sur cellule (test serveur) ; captures | `web/src/home/Fragments.tsx`, `server/saccade/app.py` |
 | Chat : feuille qui grandit | accepté | trois tailles animées par ressort (Motion), voile, coins « pixel », Échap | captures des trois états ; e2e (ouverture, hors ligne explicite, Échap) | `web/src/chouette/CommandBar.tsx`, `styles/atelier.css` |
 | Réponse en document | accepté | étiquettes en marge, filets, plus d'encadrés ni de bordures latérales ; un seul accent | capture d'une vraie réponse de qwen | `web/src/chouette/AnswerCard.tsx` |

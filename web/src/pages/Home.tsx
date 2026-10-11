@@ -5,7 +5,7 @@ import { api } from "../api";
 import Icon, { TRACK_ICON } from "../components/Icons";
 import { ElbowArrow, Glyph } from "../components/LineArt";
 import { AskFragment, ReplayStrip, RestateFragment } from "../home/Fragments";
-import NeuronEquation from "../home/NeuronEquation";
+import PathRuler from "../home/PathRuler";
 import Avatar from "../chouette/Avatar";
 import { useLoad } from "../lib/data";
 import { useChouette, useTutorContext } from "../lib/chouette";
@@ -130,7 +130,7 @@ export default function Home() {
               </ul>
             </div>
             <div className="hx-art">
-              <NeuronEquation />
+              {cur && <PathRuler tracks={cur.tracks} />}
             </div>
           </div>
         </div>
