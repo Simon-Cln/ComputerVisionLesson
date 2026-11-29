@@ -187,7 +187,24 @@ export interface LessonDoc {
   updated?: string;
   sources?: { title: string; url: string; date?: string }[];
   body: string;
+  prereqs?: (LessonRef & { why: string })[];
+  nav?: LessonNav | null;
+  next_hook?: string;
 }
+export interface LessonRef {
+  id: string;
+  title: string;
+  href: string | null;
+  chapter: string;
+}
+export interface LessonNav {
+  track: { id: string; title: string };
+  chapter: { id: string; title: string; why: string; index: number; lessons: LessonRef[] };
+  prev: LessonRef | null;
+  next: LessonRef | null;
+}
+/** Une référence de contenu est soit un chemin complet (« /lecons/v7-1 »), soit une section de module (« m01-backprop/s2 »). */
+export const contentHref = (ref: string) => (ref.startsWith("/") ? ref : `/parcours/${ref}`);
 export interface ModuleProgress {
   done: number;
   total: number;
@@ -326,6 +343,7 @@ export const api = {
   home: () => req<Home>("GET", "/api/home"),
   diagrams: () => req<DiagramMeta[]>("GET", "/api/diagrams"),
   diagram: (id: string) => req<Record<string, unknown>>("GET", `/api/diagrams/${id}`),
+  lessonDiagram: (id: string) => req<Record<string, unknown>>("GET", `/api/lesson-diagrams/${id}`),
   saveDiagram: (id: string, scene: unknown) => req<{ saved: boolean }>("PUT", `/api/diagrams/${id}`, scene),
   generateDiagram: (prompt: string, context = "") => req<DiagramPlan>("POST", "/api/diagrams/generate", { prompt, context }),
   exportAll: () => req<unknown>("GET", "/api/export"),

@@ -123,7 +123,7 @@ export default function Diagrams() {
   async function generateWithChouette() {
     if (!current || !xApi.current || aiPrompt.trim().length < 8) return;
     setGenerating(true);
-    setStatus("Chouette structure le mécanisme…");
+    setStatus("La chouette structure le mécanisme…");
     try {
       const plan = await api.generateDiagram(aiPrompt.trim(), current.context ?? current.title);
       const lib = await import("@excalidraw/excalidraw");
@@ -239,7 +239,7 @@ export default function Diagrams() {
             <>
               <form className="diagram-ai" onSubmit={(e) => { e.preventDefault(); void generateWithChouette(); }}>
                 <Avatar mood="hint" size={56} />
-                <label htmlFor="diagram-prompt"><strong>Construire avec Chouette</strong><span>Décris un mécanisme ; elle crée les nœuds et les relations, puis tu gardes la main.</span></label>
+                <label htmlFor="diagram-prompt"><strong>Construire avec la chouette</strong><span>Décris un mécanisme ; elle crée les nœuds et les relations, puis tu gardes la main.</span></label>
                 <input id="diagram-prompt" value={aiPrompt} onChange={(e) => setAiPrompt(e.target.value)} placeholder="Ex. le pipeline de SAM 3, de l’invite au masque suivi dans la vidéo" />
                 <button type="submit" disabled={generating || aiPrompt.trim().length < 8}>{generating ? "Construction…" : "Créer le schéma"}</button>
               </form>

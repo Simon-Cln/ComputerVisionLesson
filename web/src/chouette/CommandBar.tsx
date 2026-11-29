@@ -26,7 +26,7 @@ const SUGGEST: Record<string, string[]> = {
   paper: ["Que montre vraiment cet article ?", "Quelle est la limite principale ?"],
   today: ["Par où commencer ?", "C'est quoi un gradient, en une minute ?", "Quelle différence entre IA, ML et deep learning ?"],
 };
-const ROTATING = ["Demande à Chouette…", "Pourquoi tanh plutôt que ReLU ?", "Explique-moi la rétropropagation", "Donne-moi un exemple chiffré", "Quel est le piège ici ?"];
+const ROTATING = ["Demande à la chouette…", "Pourquoi tanh plutôt que ReLU ?", "Explique-moi la rétropropagation", "Donne-moi un exemple chiffré", "Quel est le piège ici ?"];
 
 function useViewport() {
   const [v, setV] = useState({ w: window.innerWidth, h: window.innerHeight });
@@ -127,7 +127,7 @@ export default function CommandBar() {
         {chatOpen && <motion.div className="sheet-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }} onClick={() => setChatOpen(false)} />}
       </AnimatePresence>
 
-      <div className={`dock ${chatOpen ? "open" : ""} ${busy ? "busy" : ""} ${talking ? "has-answer" : ""}`} role="complementary" aria-label="Chouette, ton tuteur">
+      <div className={`dock ${chatOpen ? "open" : ""} ${busy ? "busy" : ""} ${talking ? "has-answer" : ""}`} role="complementary" aria-label="La chouette, ton tuteur">
         {speech && !chatOpen && (
           <div className="dock-speech" key={speech.id} role="status">
             {showOwl && <Avatar mood={mood} size={104} className="dock-speech-owl" />}
@@ -171,7 +171,7 @@ export default function CommandBar() {
             {chatOpen && (
               <motion.div key="body" className="sheet-body" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.16, duration: 0.3 } }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
                 <header className="sheet-head">
-                  <strong>Chouette</strong>
+                  <strong>La chouette</strong>
                   <span className="sheet-ctx">voit : {context.label}</span>
                   <span className="sheet-status">{online === false ? "hors ligne" : busy ? "réfléchit" : "en ligne"}</span>
                   <span className="sheet-spacer" />
@@ -245,7 +245,7 @@ export default function CommandBar() {
               </div>
             )}
             <label htmlFor="chouette-in" className="sr-only">
-              Question à Chouette
+              Question à la chouette
             </label>
             <textarea
               id="chouette-in"

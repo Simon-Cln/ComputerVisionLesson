@@ -1,4 +1,4 @@
-"""API locale de Chouette (lier à 127.0.0.1 uniquement)."""
+"""API locale de VisionLab.ai (lier à 127.0.0.1 uniquement)."""
 
 from __future__ import annotations
 
@@ -153,7 +153,20 @@ def create_app(settings: Settings | None = None, today=date.today) -> FastAPI:
         lesson_doc = content().lessons.get(lesson_id)
         if not lesson_doc:
             raise HTTPException(404, "leçon inconnue")
-        return lesson_doc
+        prereqs = []
+        for p in lesson_doc.get("prereqs") or []:
+            r = content().lesson_ref(p["id"])
+            if r:
+                prereqs.append({**r, "why": p.get("why", "")})
+        return {**lesson_doc, "prereqs": prereqs, "nav": content().lesson_nav(lesson_id)}
+
+    @app.get("/api/lesson-diagrams/{diagram_id}")
+    def lesson_diagram(diagram_id: str):
+        """Schémas de référence des leçons (content/diagrams, versionnés) ; les schémas de Simon restent dans workspace/."""
+        f = s.content / "diagrams" / f"{_safe_id(diagram_id)}.excalidraw"
+        if not f.exists():
+            raise HTTPException(404, "schéma inconnu")
+        return json.loads(f.read_text(encoding="utf-8"))
 
     @app.get("/api/concepts")
     def concepts():
@@ -435,7 +448,7 @@ Réponds en JSON strict : {"title":"...","nodes":[{"id":"n1","label":"...","deta
         ids = {str(n["id"]) for n in nodes}
         edges = [e for e in raw.get("edges", []) if isinstance(e, dict) and str(e.get("from")) in ids and str(e.get("to")) in ids][:20]
         if len(nodes) < 2:
-            raise HTTPException(503, {"message": "Chouette n'a pas produit un graphe exploitable."})
+            raise HTTPException(503, {"message": "La chouette n'a pas produit un graphe exploitable."})
         return {"title": str(raw.get("title") or body.prompt)[:90], "nodes": nodes, "edges": edges, "source": "generated"}
 
     # ------------------------------------------------------------ tuteur
@@ -533,7 +546,7 @@ Réponds en JSON strict : {"title":"...","nodes":[{"id":"n1","label":"...","deta
         try:
             return await call
         except Exception as exc:  # Ollama absent, JSON illisible : message explicite, jamais de faux résultat
-            raise HTTPException(503, {"message": f"Chouette ne peut pas répondre maintenant : {exc}"})
+            raise HTTPException(503, {"message": f"La chouette ne peut pas répondre maintenant : {exc}"})
 
     @app.post("/api/tutor/restate")
     async def tutor_restate(body: RestateIn):

@@ -56,6 +56,25 @@ def test_every_curriculum_lesson_is_available(env):
     assert "SAM 3" in doc["body"] and doc["updated"] == "2026-10-11"
 
 
+def test_lesson_nav_prereqs_and_reference_diagram(env):
+    client, *_ = env
+    doc = client.get("/api/lessons/v7-1").json()
+    nav = doc["nav"]
+    assert nav["chapter"]["title"] == "La géométrie de la caméra" and nav["chapter"]["index"] == 1
+    assert [x["id"] for x in nav["chapter"]["lessons"]] == ["v7-1", "v7-2", "v7-3", "v7-4", "v7-5"]
+    assert nav["prev"]["id"] == "v6-4" and nav["next"] == {**nav["next"], "id": "v7-2", "href": "/lecons/v7-2"}
+    assert [p["id"] for p in doc["prereqs"]] == ["v0-1", "f0-2"] and all(p["href"] and p["why"] for p in doc["prereqs"])
+    # première leçon d'un thème : pas de précédente ; une leçon de module pointe vers sa section
+    assert client.get("/api/lessons/f0-1").json()["nav"]["prev"] is None
+    assert client.get("/api/lessons/f1-4").json()["nav"]["next"]["href"] == "/parcours/m01-backprop/s1"
+    scene = client.get(f"/api/lesson-diagrams/{doc['diagram']}").json()
+    assert scene["elements"] and scene["saccade"]["title"]
+    assert client.get("/api/lesson-diagrams/..secret").status_code == 422
+    assert client.get("/api/lesson-diagrams/inconnu").status_code == 404
+    videos = {v["id"]: v for v in client.get("/api/videos").json()}
+    assert videos[doc["video"]]["end_s"] <= videos[doc["video"]]["duration_s"]
+
+
 def test_template_has_no_filled_todo_cells():
     """Gate de frontière : chaque cellule TODO du gabarit est un stub (pas de solution)."""
     for path in (ROOT / "content" / "notebooks").rglob("*.ipynb"):
@@ -190,7 +209,7 @@ def test_cards_are_scheduled_and_failed_ones_come_back(env):
 def test_restate_and_variant_are_explicit_when_offline(env):
     client, *_ = env
     r = client.post("/api/tutor/restate", json={"question": "q", "answer": "a", "restatement": "r"})
-    assert r.status_code == 503 and "Chouette" in r.json()["detail"]["message"]
+    assert r.status_code == 503 and "chouette" in r.json()["detail"]["message"]
     assert client.post("/api/tutor/variant", json={"question": "q", "answer": "a"}).status_code == 503
 
 

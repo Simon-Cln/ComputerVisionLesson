@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chouette — lancement local (127.0.0.1 uniquement).
+# VisionLab.ai — lancement local (127.0.0.1 uniquement).
 #   ./saccade.sh          → build du front puis serveur unique sur http://127.0.0.1:8765
 #   ./saccade.sh dev      → serveur API (8765) + Vite en dev (http://127.0.0.1:5173)
 #   ./saccade.sh test     → tous les code nodes (checks, serveur, front)
@@ -12,7 +12,7 @@ ensure() {
   [ -x server/.venv/bin/python ] || (cd server && uv sync)
   [ -d web/node_modules ] || (cd web && npm install)
   if ! curl -s 127.0.0.1:11434/api/tags >/dev/null 2>&1; then
-    echo "ℹ︎ Ollama n'est pas lancé : Chouette (le tuteur) sera hors ligne (le reste fonctionne). Pour l'activer : ollama serve"
+    echo "ℹ︎ Ollama n'est pas lancé : la chouette (le tuteur) sera hors ligne (le reste fonctionne). Pour l'activer : ollama serve"
   fi
 }
 

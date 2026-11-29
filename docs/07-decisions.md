@@ -19,6 +19,11 @@
 | Corrigés | Les agents **peuvent** écrire des corrigés vérifiés dans `content/solutions/`. Ils ne sont servis que sur demande. Les corrigés de code passent les vrais checks (`kernel/tests/test_solutions.py`). Sans corrigé applicable, la réponse est générée et marquée « non vérifiée ». |
 | Modèle | qwen2.5:7b-instruct, toujours en local. |
 
+## Nom affiché (12/10/2026, demandé par Simon)
+| Sujet | Décision |
+|---|---|
+| Identité | La plateforme s’affiche **VisionLab.ai** (« Chouette » ne faisait pas assez professionnel pour un partage au travail). Le tuteur s’appelle **la chouette** (« Parler à la chouette »). Le logo chouette reste pour l’instant. Les identifiants internes (`saccade*`, `chouette*`) ne changent pas. |
+
 ## À prendre : seulement celles qui changent la conception
 1. **Disque (bloquant à partir de J6).** Il reste 18 Go libres. torch, CIFAR-10 et les checkpoints représentent environ 3 Go, ce qui est jouable, mais un second modèle Ollama ou un modèle vidéo ne passera pas. Deux options : libérer environ 20 Go, ou rester sur `qwen2.5` + petits modèles. *Hypothèse par défaut : on reste sur l'existant.*
 2. **Environnement du fil rouge.**

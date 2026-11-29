@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useChouette } from "../lib/chouette";
 
-/** Sélectionner un passage du cours fait apparaître une pastille « Demander à Chouette ». */
+/** Sélectionner un passage du cours fait apparaître une pastille « Demander à la chouette ». */
 export default function SelectionAsk() {
   const { ask } = useChouette();
   const [sel, setSel] = useState<{ text: string; x: number; y: number } | null>(null);
@@ -40,7 +40,7 @@ export default function SelectionAsk() {
     setSel(null);
   };
   return (
-    <div className="sel-ask" style={{ left: sel.x, top: sel.y }} role="toolbar" aria-label="Demander à Chouette">
+    <div className="sel-ask" style={{ left: sel.x, top: sel.y }} role="toolbar" aria-label="Demander à la chouette">
       <button onClick={() => go("Explique-moi ce passage simplement.")}>Expliquer</button>
       <button onClick={() => go("Donne-moi un exemple concret de ce passage.")}>Exemple</button>
       <button onClick={() => go("Détaille ce passage étape par étape.", "pas_a_pas")}>Pas à pas</button>

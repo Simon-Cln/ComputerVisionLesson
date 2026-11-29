@@ -84,6 +84,48 @@ class Content:
                     return {**ex, "module": m["id"]}
         return None
 
+    def lesson_href(self, spec: dict) -> str | None:
+        mod = self.modules.get(spec.get("module", ""))
+        if mod:
+            sec = next((x for x in mod.get("sections", []) if x["id"] == spec.get("section")), None)
+            if sec:
+                return f"/parcours/{mod['id']}/{sec['id']}"
+            if not spec.get("section"):
+                return f"/parcours/{mod['id']}"
+        return f"/lecons/{spec['id']}" if spec["id"] in self.lessons else None
+
+    def lesson_nav(self, lesson_id: str) -> dict | None:
+        """Position d'une leçon dans le programme : chapitre, précédente et suivante (dans le même thème)."""
+        for track in (self.curriculum or {}).get("tracks", []):
+            flat = [(ch, spec) for ch in track.get("chapters", []) for spec in ch.get("lessons", [])]
+            k = next((i for i, (_, spec) in enumerate(flat) if spec["id"] == lesson_id), None)
+            if k is None:
+                continue
+            ch = flat[k][0]
+
+            def ref(item):
+                c, spec = item
+                return {"id": spec["id"], "title": spec["title"], "href": self.lesson_href(spec), "chapter": c["title"]}
+
+            return {
+                "track": {"id": track["id"], "title": track["title"]},
+                "chapter": {"id": ch["id"], "title": ch["title"], "why": ch.get("why", ""),
+                            "index": [x["id"] for x in ch["lessons"]].index(lesson_id) + 1,
+                            "lessons": [ref((ch, spec)) for spec in ch["lessons"]]},
+                "prev": ref(flat[k - 1]) if k > 0 else None,
+                "next": ref(flat[k + 1]) if k + 1 < len(flat) else None,
+            }
+        return None
+
+    def lesson_ref(self, lesson_id: str) -> dict | None:
+        for track in (self.curriculum or {}).get("tracks", []):
+            for ch in track.get("chapters", []):
+                for spec in ch.get("lessons", []):
+                    if spec["id"] == lesson_id:
+                        return {"id": spec["id"], "title": spec["title"], "href": self.lesson_href(spec),
+                                "chapter": ch["title"], "track": track["title"]}
+        return None
+
     def notebook(self, notebook_id: str) -> dict | None:
         for m in self.modules.values():
             for nb in m.get("notebooks", []):

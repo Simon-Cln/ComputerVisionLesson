@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { api } from "../api";
+import { api, contentHref } from "../api";
 import Markdown from "../components/Markdown";
 import VideoClip from "../components/VideoClip";
 import { useLoad } from "../lib/data";
@@ -47,7 +47,7 @@ function Videos() {
         <div key={v.id}>
           <VideoClip id={v.id} compact />
           <p className="dim" style={{ fontSize: 12.5, marginTop: 8 }}>
-            Utilisé dans : <Link to={`/parcours/${v.section}`}>{v.section}</Link>
+            Utilisé dans : <Link to={contentHref(v.section)}>{v.section}</Link>
           </p>
         </div>
       ))}

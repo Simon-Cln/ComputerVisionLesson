@@ -16,3 +16,6 @@ workspace/
 # rendus Blender lourds (régénérables : avatar/build_chouette.py)
 avatar/renders/
 *.blend1
+
+# dépendances du générateur de deck
+node_modules/

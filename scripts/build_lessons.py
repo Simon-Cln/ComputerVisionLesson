@@ -198,6 +198,7 @@ def main() -> int:
         print("Des identifiants arXiv ne correspondent pas : corriger le registre.", file=sys.stderr)
         return 1
     cur = yaml.safe_load((ROOT / "content" / "curriculum.yaml").read_text())
+    ids = {spec["id"] for t in cur["tracks"] for ch in t["chapters"] for spec in ch["lessons"]}
     written, missing = 0, []
     for track in cur["tracks"]:
         for ch in track["chapters"]:
@@ -224,6 +225,14 @@ def main() -> int:
                     "updated": VERIFIED_ON,
                     "sources": [{"title": REG[k][0], "url": REG[k][1], "date": REG[k][2]} for k in head.get("sources", [])],
                 }
+                # liens entre leçons et médias : chaque référence doit exister, sinon la leçon n'est pas produite
+                bad = [p["id"] for p in head.get("prereqs", []) if p["id"] not in ids or p["id"] == spec["id"]]
+                if bad:
+                    raise SystemExit(f"{spec['id']} : prérequis inconnus {bad}")
+                for key, folder, ext in (("diagram", "diagrams", "excalidraw"), ("video", "videos", "yaml")):
+                    if head.get(key) and not (ROOT / "content" / folder / f"{head[key]}.{ext}").exists():
+                        raise SystemExit(f"{spec['id']} : {key} introuvable content/{folder}/{head[key]}.{ext}")
+                fm.update({k: head[k] for k in ("prereqs", "diagram", "video", "next_hook") if head.get(k)})
                 (OUT / f"{spec['id']}.md").write_text(
                     "---\n" + yaml.safe_dump(fm, allow_unicode=True, sort_keys=False) + "---\n\n" + body, encoding="utf-8"
                 )

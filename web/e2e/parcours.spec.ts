@@ -65,7 +65,7 @@ test("parcours module 1 de bout en bout", async ({ page }) => {
   await page.locator("#chouette-in").click();
   await page.locator("#chouette-in").fill("je bloque");
   await page.keyboard.press("Enter");
-  await expect(page.getByText(/Chouette est hors ligne/)).toBeVisible();
+  await expect(page.getByText(/La chouette est hors ligne/)).toBeVisible();
   await page.keyboard.press("Escape");
 
   // 5 bis. Accueil : la règle du parcours (un trait par leçon) nomme la leçon et y mène

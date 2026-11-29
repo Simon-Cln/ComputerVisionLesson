@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS day_log (
   day INTEGER PRIMARY KEY, date TEXT, learn_minutes INTEGER DEFAULT 0, build_minutes INTEGER DEFAULT 0, notes TEXT
 );
 CREATE TABLE IF NOT EXISTS setting (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS qa_card (           -- « Rejoue » : une question posée à Chouette devient une carte de révision
+CREATE TABLE IF NOT EXISTS qa_card (           -- « Rejoue » : une question posée à la chouette devient une carte de révision
   id INTEGER PRIMARY KEY, question TEXT NOT NULL, answer TEXT NOT NULL, context_ref TEXT,
   concept_ids TEXT NOT NULL DEFAULT '[]', source TEXT NOT NULL CHECK (source IN ('verified','generated','course')),
   restatement TEXT, restate_verdict TEXT, created_at TEXT NOT NULL

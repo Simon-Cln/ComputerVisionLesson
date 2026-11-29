@@ -47,7 +47,7 @@ export default function Mastery() {
       <section id="cartes" style={{ marginTop: 24 }}>
         <h2 style={{ fontSize: 18 }}>Questions à rejouer ({cards?.length ?? 0})</h2>
         <p className="muted" style={{ fontSize: 13.5 }}>
-          Les questions que tu as posées à Chouette et choisi de retenir reviennent à J+1, J+3 et J+7. Essaie de répondre de tête avant de dévoiler.
+          Les questions que tu as posées à la chouette et choisi de retenir reviennent à J+1, J+3 et J+7. Essaie de répondre de tête avant de dévoiler.
         </p>
         {cards?.length === 0 && <p className="muted">Aucune question à rejouer aujourd'hui.</p>}
         {cards?.map((c) => (

@@ -1,6 +1,6 @@
 """Recherche BM25 (Python pur) sur le contenu versionné : sections de cours, notions et corrigés.
 
-Sert à ancrer les réponses de Chouette : si un corrigé vérifié correspond à la question ou au contexte,
+Sert à ancrer les réponses de la chouette : si un corrigé vérifié correspond à la question ou au contexte,
 il est injecté dans le prompt et la réponse porte le badge « corrigé vérifié ». Sinon la réponse est
 marquée « générée, non vérifiée ».
 """

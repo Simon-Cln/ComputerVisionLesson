@@ -11,6 +11,7 @@ import CheckLink from "./CheckLink";
 
 const CompGraph = lazy(() => import("../viz/CompGraph"));
 const FdError = lazy(() => import("../viz/FdError"));
+const LessonDiagram = lazy(() => import("./LessonDiagram"));
 
 /* Directives -> éléments HTML annotés (data-directive), rendus par `components.div`. */
 function remarkSaccade() {
@@ -81,6 +82,26 @@ function MarkdownImpl({ source, options }: { source: string; options?: RenderOpt
           return (
             <Suspense fallback={<div className="viz muted">Chargement de la visualisation…</div>}>
               {a.name === "compgraph" ? <CompGraph preset={a.preset} /> : a.name === "fd-error" ? <FdError /> : <div className="viz">viz inconnue : {a.name}</div>}
+            </Suspense>
+          );
+        case "context":
+          return (
+            <aside className="block block-context" aria-label="Pourquoi cette leçon">
+              <span className="block-title">Pourquoi cette leçon</span>
+              {children}
+            </aside>
+          );
+        case "terms":
+          return (
+            <aside className="block block-terms" aria-label="Les mots de la leçon">
+              <span className="block-title">Les mots de la leçon</span>
+              {children}
+            </aside>
+          );
+        case "diagram":
+          return (
+            <Suspense fallback={<div className="viz muted">Chargement du schéma…</div>}>
+              <LessonDiagram id={a.id ?? ""} />
             </Suspense>
           );
         case "video":

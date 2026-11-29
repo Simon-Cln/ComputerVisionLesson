@@ -274,7 +274,7 @@ function Restitution({ mod }: { mod: Module }) {
       {!started ? (
         <div className="band round t-yellow" style={{ padding: 24, marginTop: 28 }}>
           <p style={{ marginTop: 0 }}>
-            Compte une dizaine de minutes. Chouette se tait pendant ce temps. L'auto-évaluation qui suit est <strong>déclarative</strong> : elle est enregistrée comme telle, pas comme une preuve.
+            Compte une dizaine de minutes. La chouette se tait pendant ce temps. L'auto-évaluation qui suit est <strong>déclarative</strong> : elle est enregistrée comme telle, pas comme une preuve.
           </p>
           <button
             className="btn primary"

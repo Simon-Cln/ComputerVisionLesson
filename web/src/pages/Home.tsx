@@ -59,7 +59,7 @@ export default function Home() {
     {
       title: "Demande",
       label: "Une réponse, tout de suite",
-      text: "Pose ta question depuis n’importe quelle page. Chouette voit le passage que tu lis et répond en quatre temps : la réponse, le pourquoi, un exemple, le piège. Un badge indique si la réponse vient d’un corrigé vérifié ou si elle est générée.",
+      text: "Pose ta question depuis n’importe quelle page. La chouette voit le passage que tu lis et répond en quatre temps : la réponse, le pourquoi, un exemple, le piège. Un badge indique si la réponse vient d’un corrigé vérifié ou si elle est générée.",
       cta: "Poser une question",
       art: <AskFragment />,
       run: () => setChatOpen(true),
@@ -67,7 +67,7 @@ export default function Home() {
     {
       title: "Redis",
       label: "Avec tes mots, en 30 secondes",
-      text: "Reformule en une phrase. Chouette compare avec la réponse et te montre le morceau qui manque. C’est ce qui fait passer de « j’ai lu » à « j’ai compris ».",
+      text: "Reformule en une phrase. La chouette compare avec la réponse et te montre le morceau qui manque. C’est ce qui fait passer de « j’ai lu » à « j’ai compris ».",
       cta: "Essayer sur un exemple",
       art: <RestateFragment />,
       run: () => void ask("C'est quoi un gradient, en une minute ?"),
@@ -88,13 +88,13 @@ export default function Home() {
       <header className="hx-hero">
         <div className="hx-wrap hx-grid">
           <h1 className="hx-h1" data-reveal="lines">
-            Ne lis pas l’IA.
+            {greeting()},
             <br />
-            Construis-la.
+            Simon.
           </h1>
           <div className="hx-sub" data-reveal="block">
             <p className="subtitle-2">
-              {greeting()} Simon. {allLessons.length || 146} leçons, du gradient au robot : l’intuition, les maths, le code et une expérience à chaque étape. Tout tourne sur ta machine.
+              {allLessons.length || 146} leçons, du gradient au robot : l’intuition, les maths, le code et une expérience à chaque étape. Tout tourne sur ta machine.
             </p>
             {resume && (
               <Link to={resume.href} className="hx-resume" viewTransition>
@@ -191,7 +191,7 @@ export default function Home() {
             </h2>
             <div className="diff-tile tile-owl" data-reveal="block">
               <Avatar mood="listening" size={260} />
-              <span className="label-style-1">Chouette t’écoute · ⌘J</span>
+              <span className="label-style-1">La chouette t’écoute · ⌘J</span>
             </div>
             <div className="diff-tile tile-code" data-reveal="block">
               <code>
@@ -207,7 +207,7 @@ export default function Home() {
           <hr className="hairline dark line-draw" data-reveal="block" />
           <div className="diff-foot">
             <span className="category-label">
-              <i aria-hidden="true" /> <span className="label-style-1">La différence Chouette</span>
+              <i aria-hidden="true" /> <span className="label-style-1">La différence VisionLab.ai</span>
             </span>
             <p className="subtitle-1" data-reveal="lines">
               Chaque notion se termine par un geste : un calcul à refaire, un schéma à redessiner de mémoire, une cellule de code que ton noyau exécute vraiment.

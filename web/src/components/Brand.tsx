@@ -21,7 +21,7 @@ export default function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <span className={`brand-lockup ${compact ? "is-compact" : ""}`}>
       <OwlMark size={compact ? 26 : 36} className="brand-mark" />
-      <span className="brand-word">Chouette</span>
+      <span className="brand-word">VisionLab.ai</span>
       {!compact && <span className="brand-tag">atelier vision · IA · robotique</span>}
     </span>
   );

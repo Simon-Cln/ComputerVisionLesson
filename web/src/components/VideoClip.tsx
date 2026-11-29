@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { api } from "../api";
+import { api, contentHref } from "../api";
 import { useChouette } from "../lib/chouette";
 import { useLoad } from "../lib/data";
 import { StudioChrome, useStudio } from "../studio/Studio";
@@ -170,7 +170,7 @@ export default function VideoClip({ id, compact = false }: { id: string; compact
                   <p>{v.question_after}</p>
                   <div className="row" style={{ justifyContent: "center", gap: 8 }}>
                     <button className="vs-play" onClick={() => void ask(v.question_after, { context: { kind: "video", ref: v.id, label: `Vidéo · ${v.title}` } })}>
-                      Demander la réponse à Chouette
+                      Demander la réponse à la chouette
                     </button>
                     <button className="vs-ghost" onClick={() => { yt()?.seekTo(start, true); play(); }}>
                       Revoir
@@ -246,7 +246,7 @@ export default function VideoClip({ id, compact = false }: { id: string; compact
           </label>
         )}
         <p className="dim" style={{ fontSize: 12, margin: "12px 0 0" }}>
-          Alternative écrite : <Link to={`/parcours/${v.text_alternative}`}>la section du cours</Link> couvre entièrement ce passage.
+          Alternative écrite : <Link to={contentHref(v.text_alternative)}>la section du cours</Link> couvre entièrement ce passage.
         </p>
       </div>
     </figure>

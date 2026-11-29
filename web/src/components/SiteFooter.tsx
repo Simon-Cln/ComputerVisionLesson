@@ -126,7 +126,7 @@ export default function SiteFooter() {
               <dt>⌘K</dt>
               <dd>rechercher partout</dd>
               <dt>⌘J</dt>
-              <dd>parler à Chouette</dd>
+              <dd>parler à la chouette</dd>
               <dt>g p</dt>
               <dd>aller au parcours</dd>
             </dl>
@@ -149,13 +149,13 @@ export default function SiteFooter() {
         </div>
 
         <div className="ft-word" aria-hidden="true">
-          <span>Chouette</span>
+          <span>VisionLab.ai</span>
           <WatchingOwl />
         </div>
 
         <div className="ft-bottom">
           <span className="ft-brand">
-            <OwlMark size={20} /> Chouette · {year}
+            <OwlMark size={20} /> VisionLab.ai · {year}
           </span>
           <span>Fait main pour Simon · vision → modèles du monde → robotique</span>
           <button className="btn-secondary on-dark" onClick={() => scrollToTop()}>

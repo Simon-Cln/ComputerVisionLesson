@@ -17,6 +17,7 @@ import Mastery from "./pages/Mastery";
 import ModuleHub from "./pages/ModuleHub";
 import Notebook from "./pages/Notebook";
 import LessonPage from "./pages/LessonPage";
+import NotFound from "./pages/NotFound";
 import Brand from "./components/Brand";
 import SiteFooter from "./components/SiteFooter";
 
@@ -107,7 +108,7 @@ function SiteNav({ onSearch }: { onSearch: () => void }) {
   return (
     <header className={`nav-pill ${compact ? "compact" : ""}`}>
       <div className="np-inner">
-        <NavLink to="/" className="np-brand" aria-label="Chouette, accueil" viewTransition>
+        <NavLink to="/" className="np-brand" aria-label="VisionLab.ai, accueil" viewTransition>
           <Brand compact />
         </NavLink>
         <nav className="np-links" aria-label="Navigation principale">
@@ -122,7 +123,7 @@ function SiteNav({ onSearch }: { onSearch: () => void }) {
             Rechercher <span className="kchip">⌘K</span>
           </button>
           <button className="np-cta" onClick={() => setChatOpen(!chatOpen)}>
-            Parler à Chouette <span className="kchip">⌘J</span>
+            Parler à la chouette <span className="kchip">⌘J</span>
           </button>
         </div>
         <span className="np-progress" ref={bar} aria-hidden="true" />
@@ -197,7 +198,7 @@ export default function App() {
           <Route path="/mastery" element={<Navigate to="/progression" replace />} />
           <Route path="/videos" element={<Navigate to="/bibliotheque" replace />} />
           <Route path="/papers" element={<Navigate to="/bibliotheque?tab=articles" replace />} />
-          <Route path="*" element={<div className="page"><h1 className="h2">Page introuvable</h1><p className="dim">Utilise ⌘K pour naviguer.</p></div>} />
+          <Route path="*" element={<NotFound onSearch={() => setPalette(true)} />} />
         </Routes>
         </ErrorBoundary>
       </main>

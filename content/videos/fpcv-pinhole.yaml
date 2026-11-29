@@ -1,0 +1,14 @@
+id: fpcv-pinhole
+youtube_id: _EhY31MSbNM
+title: "Pinhole and Perspective Projection | Image Formation"
+creator: "First Principles of Computer Vision (Shree Nayar, Columbia)"
+url: https://www.youtube.com/watch?v=_EhY31MSbNM
+start_s: 0
+duration_s: 1243
+end_s: 204
+chapters_verified_on: 2026-10-19
+why: "Les équations du sténopé retrouvées avec deux triangles semblables, au tableau, en 3 min 24."
+question_before: "Pourquoi un trou minuscule donne-t-il une image nette, alors qu'un écran nu ne reçoit qu'une bouillie de lumière ?"
+question_after: "Nayar place l'écran derrière le trou : l'image est inversée. Pourquoi nos formules n'ont-elles pas de signe moins ?"
+section: /lecons/v7-1
+text_alternative: /lecons/v7-1

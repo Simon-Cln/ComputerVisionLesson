@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
 import Icon from "../components/Icons";
+import { ElbowArrow } from "../components/LineArt";
 import Markdown from "../components/Markdown";
 import { useLoad } from "../lib/data";
 import { useChouette, useTutorContext } from "../lib/chouette";
@@ -38,6 +39,9 @@ export default function LessonPage() {
   if (error) return <div className="page"><h1>Leçon introuvable</h1><Link to="/parcours">Retour au parcours</Link></div>;
   if (!lesson) return <div className="page"><p className="dim">Ouverture de la leçon…</p></div>;
 
+  const nav = lesson.nav;
+  const prereqs = lesson.prereqs ?? [];
+
   const markRead = async () => {
     await api.predict(`lesson/${lesson.id}`, "J’ai terminé cette leçon et reformulé son idée centrale.", []);
     setRead(true);
@@ -55,7 +59,7 @@ export default function LessonPage() {
           <div className="lesson-deck">
             <p>{lesson.deck}</p>
             <button onClick={() => { setChatOpen(true); void ask(`Avant de lire, aide-moi à formuler une intuition sur : ${lesson.question}`); }}>
-              <Icon name="sparkle" size={17} /> Activer Chouette sur cette question
+              <Icon name="sparkle" size={17} /> Activer la chouette sur cette question
             </button>
           </div>
         </div>
@@ -66,11 +70,43 @@ export default function LessonPage() {
           <span className="eyebrow">Dans cette leçon</span>
           <ol>{headings.map((h, i) => <li key={h.id}><a href={`#${h.id}`}><span>{String(i + 1).padStart(2, "0")}</span>{h.title}</a></li>)}</ol>
           <button onClick={() => { setChatOpen(true); void ask("Teste ma compréhension de cette leçon avec une question de transfert, sans donner la réponse."); }}>
-            Me tester avec Chouette
+            Me tester avec la chouette
           </button>
         </aside>
 
         <main className="lesson-prose">
+          {nav && (
+            <section className="lesson-path" aria-label="Où se situe cette leçon">
+              <div className="lp-where">
+                <span className="eyebrow">Tu es ici</span>
+                <p className="lp-pos">
+                  <strong>Leçon {nav.chapter.index} sur {nav.chapter.lessons.length}</strong> · {nav.chapter.title}
+                </p>
+                {nav.chapter.why && <p className="lp-why">{nav.chapter.why}</p>}
+                <ol className="lp-steps">
+                  {nav.chapter.lessons.map((l, i) => (
+                    <li key={l.id} className={l.id === lesson.id ? "is-here" : i < nav.chapter.index - 1 ? "is-before" : ""}>
+                      {l.href && l.id !== lesson.id ? <Link to={l.href} viewTransition>{l.title}</Link> : <span>{l.title}</span>}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              {prereqs.length > 0 && (
+                <div className="lp-prereqs">
+                  <span className="eyebrow">Il suffit de savoir</span>
+                  <ul>
+                    {prereqs.map((p) => (
+                      <li key={p.id}>
+                        <span className="lp-need">{p.why}</span>
+                        {p.href ? <Link to={p.href} viewTransition>{p.title}</Link> : <span>{p.title}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </section>
+          )}
+
           <Markdown source={lesson.body} />
 
           {lesson.sources && lesson.sources.length > 0 && (
@@ -89,6 +125,23 @@ export default function LessonPage() {
               {read ? "✓ Leçon enregistrée" : "J’ai reformulé — marquer comme lue"}
             </button>
           </footer>
+
+          {nav?.next?.href && (
+            <nav className="lesson-next" aria-label="Leçon suivante">
+              <span className="eyebrow">Et ensuite</span>
+              {lesson.next_hook && <p className="ln-hook">{lesson.next_hook}</p>}
+              <Link className="ln-card" to={nav.next.href} viewTransition>
+                <span className="ln-k">Leçon suivante{nav.next.chapter !== nav.chapter.title ? ` · nouveau chapitre : ${nav.next.chapter}` : ""}</span>
+                <strong>{nav.next.title}</strong>
+                <ElbowArrow />
+              </Link>
+              {nav.prev?.href && (
+                <Link className="ln-prev" to={nav.prev.href} viewTransition>
+                  ← Précédente : {nav.prev.title}
+                </Link>
+              )}
+            </nav>
+          )}
         </main>
       </div>
     </article>

@@ -17,7 +17,7 @@ export default class ErrorBoundary extends Component<{ children: ReactNode; rese
         <p className="notice err" style={{ marginTop: 16 }}>
           {this.state.error.message}
         </p>
-        <p className="dim">Le reste de Chouette fonctionne : utilise la navigation ou ⌘K.</p>
+        <p className="dim">Le reste de VisionLab.ai fonctionne : utilise la navigation ou ⌘K.</p>
       </div>
     );
   }

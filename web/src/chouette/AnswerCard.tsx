@@ -97,7 +97,7 @@ export default function AnswerCard({ msg }: { msg: ChatMessage; compact?: boolea
   return (
     <article className={`doc ${msg.done ? "done" : "streaming"}`}>
       <div className="doc-row doc-meta">
-        <span className="doc-tag">Chouette</span>
+        <span className="doc-tag">La chouette</span>
         <div className="doc-meta-line">
           {msg.meta && <span>{verified ? `corrigé vérifié · ${msg.meta.solution?.title}` : "générée · non vérifiée"}</span>}
           {msg.meta && <span>{msg.meta.level_name}</span>}

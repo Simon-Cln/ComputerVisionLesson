@@ -11,7 +11,7 @@ import random
 
 H = 1e-6
 
-# cartes « Rejoue » créées depuis une question posée à Chouette : J+1, J+3, J+7
+# cartes « Rejoue » créées depuis une question posée à la chouette : J+1, J+3, J+7
 CARD_DELAYS = (1, 3, 7)
 
 
